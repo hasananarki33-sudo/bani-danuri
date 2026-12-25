@@ -1,0 +1,22 @@
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+js/config.local.js
+
+# Legacy backup & temporary preview artifacts
+_backup_legacy/
+_preview_shots/
+_preview_server.pid
+*.log
+
+# Dependencies & build artifacts
+node_modules/
+.vercel/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp

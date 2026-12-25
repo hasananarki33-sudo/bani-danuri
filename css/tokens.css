@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Design Tokens — Bani Danuri
+   Variabel tema dinamis yang dikontrol secara langsung oleh js/theme-engine.js
+   ========================================================================== */
+
+:root {
+  /* Core Palette (Light / Warm Editorial Default) */
+  --color-primary: #8c4a32;
+  --color-primary-hover: #703925;
+  --color-primary-soft: rgba(140, 74, 50, 0.12);
+  --color-primary-contrast: #ffffff;
+
+  --color-accent: #4d6152;
+  --color-accent-hover: #3c4d40;
+  --color-accent-soft: rgba(77, 97, 82, 0.12);
+  --color-accent-contrast: #ffffff;
+
+  --color-bg: #faf6f0;
+  --color-bg-alt: #f3ece2;
+  --color-card: #fffdf9;
+  --color-surface-elevated: #ffffff;
+
+  --color-text: #2b211a;
+  --color-text-muted: #66554a;
+  --color-border: #e5dacb;
+  --color-border-strong: #d0c0ab;
+
+  /* Semantic Status Colors */
+  --color-success: #2f6f4e;
+  --color-success-bg: #e7f4ec;
+  --color-warning: #9a5b13;
+  --color-warning-bg: #fdf2e3;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdeceb;
+  --color-info: #1d5d8c;
+  --color-info-bg: #e8f3fb;
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Density & Spacing (Comfortable Default) */
+  --space-section-y: 4.25rem;
+  --space-card-pad: 1.35rem;
+  --space-grid-gap: 1.4rem;
+  --space-container-x: 1.25rem;
+  --container-max: 74rem;
+
+  /* Radius & Elevation */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 2px 8px -2px rgba(43, 33, 26, 0.08), 0 1px 2px rgba(43, 33, 26, 0.04);
+  --shadow-md: 0 10px 28px -10px rgba(43, 33, 26, 0.14), 0 2px 6px rgba(43, 33, 26, 0.05);
+  --shadow-lg: 0 22px 48px -12px rgba(43, 33, 26, 0.24);
+
+  /* Interactive Focus & Motion */
+  --focus-ring: 0 0 0 3px rgba(140, 74, 50, 0.32);
+  --transition-fast: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --transition-base: 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  color-scheme: light;
+}
+
+/* Dark Mode Overrides */
+[data-theme="dark"] {
+  --color-bg: #161210;
+  --color-bg-alt: #1f1916;
+  --color-card: #241d19;
+  --color-surface-elevated: #2d241f;
+
+  --color-text: #f5eee6;
+  --color-text-muted: #c2b4a6;
+  --color-border: #3a2f28;
+  --color-border-strong: #514238;
+
+  --color-primary-soft: rgba(212, 130, 99, 0.18);
+  --color-accent-soft: rgba(124, 160, 133, 0.18);
+
+  --color-success: #5cc489;
+  --color-success-bg: rgba(47, 111, 78, 0.22);
+  --color-warning: #f1b35c;
+  --color-warning-bg: rgba(154, 91, 19, 0.24);
+  --color-danger: #f97066;
+  --color-danger-bg: rgba(180, 35, 24, 0.24);
+  --color-info: #6cb8f0;
+  --color-info-bg: rgba(29, 93, 140, 0.24);
+
+  --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 12px 30px -10px rgba(0, 0, 0, 0.52);
+  --shadow-lg: 0 24px 52px -12px rgba(0, 0, 0, 0.7);
+
+  color-scheme: dark;
+}
+
+/* Layout Density Modes */
+[data-density="compact"] {
+  --space-section-y: 2.75rem;
+  --space-card-pad: 1rem;
+  --space-grid-gap: 1rem;
+}
+
+[data-density="comfortable"] {
+  --space-section-y: 4.25rem;
+  --space-card-pad: 1.35rem;
+  --space-grid-gap: 1.4rem;
+}
+
+[data-density="spacious"] {
+  --space-section-y: 5.5rem;
+  --space-card-pad: 1.75rem;
+  --space-grid-gap: 1.85rem;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --space-section-y: 3rem;
+    --space-card-pad: 1.1rem;
+    --space-grid-gap: 1rem;
+    --space-container-x: 1rem;
+  }
+  [data-density="compact"] {
+    --space-section-y: 2.25rem;
+    --space-card-pad: 0.9rem;
+    --space-grid-gap: 0.85rem;
+  }
+  [data-density="spacious"] {
+    --space-section-y: 3.75rem;
+    --space-card-pad: 1.3rem;
+    --space-grid-gap: 1.25rem;
+  }
+}

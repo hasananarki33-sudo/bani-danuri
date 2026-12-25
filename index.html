@@ -1,1670 +1,555 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" data-theme="light" data-density="comfortable">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arsip Keluarga Bani Danuri</title>
-  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <title>Bani Danuri — Arsip &amp; Silsilah Keluarga</title>
+  <meta name="description" content="Arsip digital, silsilah lintas generasi, papan pengumuman, dan galeri kenangan Keluarga Besar Bani Danuri." />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            cream: '#faf6f0',
-            card: '#fffdf9',
-            terracotta: '#8c4a32',
-            terracottaDark: '#703925',
-            ink: '#2b211a',
-            muted: '#6e5d52',
-            borderWarm: '#e6dcd0',
-            sage: '#4d6152'
-          },
-          fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      background-color: #faf6f0;
-      color: #2b211a;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    .font-editorial {
-      font-family: 'Playfair Display', Georgia, serif;
-    }
-    .polaroid-shadow {
-      box-shadow: 0 6px 24px -8px rgba(43, 33, 26, 0.1), 0 1px 3px rgba(43, 33, 26, 0.05);
-    }
-    .polaroid-shadow:hover {
-      box-shadow: 0 14px 32px -10px rgba(43, 33, 26, 0.16), 0 2px 6px rgba(43, 33, 26, 0.06);
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes heartPop {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.28); }
-      100% { transform: scale(1); }
-    }
-    .heart-pop { animation: heartPop 0.28s ease-out; }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-ink">
 
-  <!-- ==================== ADMIN TOP BAR (Hidden for public) ==================== -->
-  <div id="adminToolbar" class="hidden sticky top-0 z-50 bg-ink text-cream border-b border-white/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Mode Admin Aktif</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="openAdminPanelBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold transition-colors cursor-pointer">
-          Kelola Admin
-        </button>
-        <button id="adminLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-red-600 text-white text-xs font-semibold transition-colors cursor-pointer">
-          Keluar Admin
-        </button>
-      </div>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Indikator ringan saat Supabase belum terhubung -->
+  <div id="publicConnectionStrip" class="status-strip is-hidden" role="status" aria-live="polite">
+    <div class="status-strip__inner">
+      <span class="status-dot"></span>
+      <span id="publicConnectionLabel">Mode arsip luring aktif.</span>
     </div>
   </div>
 
-  <!-- ==================== CLEAN PUBLIC STICKY HEADER ==================== -->
-  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-borderWarm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Logo / Profile Avatar Badge (Tap 5x quickly for hidden admin access) -->
-      <a id="brandLogoTrigger" href="#top" class="flex items-center gap-2.5 shrink-0 group select-none" aria-label="Bani Danuri">
-        <span id="headerBrandAvatar" class="w-9 h-9 rounded-full bg-terracotta text-white font-editorial italic font-semibold text-sm flex items-center justify-center shadow-sm overflow-hidden border border-borderWarm/60">
-          BD
-        </span>
-        <span id="headerBrandName" class="font-editorial font-semibold text-lg sm:text-xl tracking-tight text-ink group-hover:text-terracotta transition-colors">
-          Bani Danuri
+  <!-- Header Sticky Responsif -->
+  <header class="site-header">
+    <div class="container site-header__bar">
+      <a href="#top" class="brand-link" aria-label="Beranda Bani Danuri">
+        <span id="headerBrandLogo" class="brand-avatar">BD</span>
+        <span class="brand-text">
+          <span id="headerSiteName" class="brand-name">Bani Danuri</span>
+          <span id="headerSiteSub" class="brand-sub">Arsip &amp; Kenangan Keluarga</span>
         </span>
       </a>
 
-      <!-- Desktop Navigation (Purely public) -->
-      <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-[0.14em] text-muted" aria-label="Navigasi Utama">
-        <a href="#galeri" class="hover:text-terracotta transition-colors py-1">GALERI</a>
-        <a href="#timeline" class="hover:text-terracotta transition-colors py-1">TIMELINE</a>
-        <a href="#silsilah" class="hover:text-terracotta transition-colors py-1">CABANG KELUARGA</a>
+      <nav class="nav-desktop" aria-label="Navigasi Utama">
+        <a href="#section-announcements" data-nav-section="announcements" class="nav-link">Pengumuman</a>
+        <a href="#section-family-tree" data-nav-section="family_tree" class="nav-link">Silsilah</a>
+        <a href="#section-gallery" data-nav-section="gallery" class="nav-link">Galeri</a>
+        <a href="#section-timeline" data-nav-section="gallery" class="nav-link">Timeline</a>
       </nav>
+
+      <div class="header-actions">
+        <button id="publicThemeToggleBtn" type="button" class="icon-btn" aria-label="Ganti mode terang atau gelap" aria-pressed="false">
+          <span>☾</span>
+          <span>Gelap</span>
+        </button>
+        <a href="admin.html" class="icon-btn" aria-label="Buka Panel Admin">
+          <span>⚙</span>
+          <span>Admin</span>
+        </a>
+      </div>
     </div>
 
-    <!-- Mobile Navigation Strip -->
-    <nav class="md:hidden border-t border-borderWarm/70 bg-card/80 overflow-x-auto no-scrollbar" aria-label="Navigasi Mobile">
-      <div class="flex items-center justify-center gap-6 px-4 h-10 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted whitespace-nowrap">
-        <a href="#galeri" class="hover:text-terracotta transition-colors">GALERI</a>
-        <a href="#timeline" class="hover:text-terracotta transition-colors">TIMELINE</a>
-        <a href="#silsilah" class="hover:text-terracotta transition-colors">CABANG KELUARGA</a>
+    <nav class="nav-mobile" aria-label="Navigasi Cepat Ponsel">
+      <div class="nav-mobile__list">
+        <a href="#section-hero" data-nav-section="hero" class="nav-mobile__link">Beranda</a>
+        <a href="#section-announcements" data-nav-section="announcements" class="nav-mobile__link">Pengumuman</a>
+        <a href="#section-family-tree" data-nav-section="family_tree" class="nav-mobile__link">Silsilah &amp; Cabang</a>
+        <a href="#section-gallery" data-nav-section="gallery" class="nav-mobile__link">Galeri</a>
+        <a href="#section-timeline" data-nav-section="gallery" class="nav-mobile__link">Timeline</a>
       </div>
     </nav>
   </header>
 
-  <main id="top" class="flex-1">
+  <main id="publicMain" class="public-main">
+    <!-- ==================== 1. HERO & PROFIL KELUARGA ==================== -->
+    <section id="section-hero" data-section-id="hero" class="hero-section">
+      <div id="heroBgMedia" class="hero-bg-media is-hidden" aria-hidden="true"></div>
+      <div class="hero-bg-scrim" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div id="heroBrandAvatar" class="hero-avatar">BD</div>
+        <p id="heroTagline" class="hero-tagline">Arsip &amp; Kenangan Keluarga · Lampung Timur</p>
+        <h1 id="heroTitle" class="hero-title">Keluarga Besar Bani Danuri</h1>
+        <p id="heroWelcomeText" class="hero-welcome">
+          Kumpulan jejak cerita, foto, video, dan kebersamaan lintas generasi. Ruang hangat untuk menjaga kenangan agar tetap hidup bagi anak dan cucu kita.
+        </p>
 
-    <!-- ==================== 1. EDITORIAL HERO / PROFILE SECTION ==================== -->
-    <section class="relative overflow-hidden border-b border-borderWarm">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
-        <!-- Family Profile Photo Frame (Updates live from Admin Tab 1) -->
-        <div class="flex justify-center mb-6">
-          <div id="heroProfileAvatar" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-card border-4 border-card ring-1 ring-borderWarm shadow-md flex items-center justify-center overflow-hidden text-terracotta font-editorial italic text-3xl font-semibold">
-            BD
+        <details class="hero-history">
+          <summary>Sejarah Singkat Keluarga Bani Danuri</summary>
+          <p id="heroHistoryText">
+            Berawal dari rumah induk keluarga di Pugung Raharjo, Lampung Timur, keluarga besar Bani Danuri terus merawat silaturahmi lintas generasi.
+          </p>
+        </details>
+
+        <div class="hero-cta-group">
+          <a href="#section-gallery" class="btn btn--primary">Jelajahi Galeri</a>
+          <a href="#section-family-tree" class="btn btn--outline">Silsilah &amp; Cabang</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. RINGKASAN STATISTIK ==================== -->
+    <section id="section-stats" data-section-id="stats" class="page-section">
+      <div class="container">
+        <div class="stats-grid" aria-label="Ringkasan Arsip Keluarga">
+          <div class="stat-card">
+            <span id="statBranchesCount" class="stat-card__value">0</span>
+            <span class="stat-card__label">Cabang Keluarga</span>
+            <span class="stat-card__hint">Jalur utama keluarga besar</span>
+          </div>
+          <div class="stat-card">
+            <span id="statMembersCount" class="stat-card__value">0</span>
+            <span class="stat-card__label">Anggota Tercatat</span>
+            <span class="stat-card__hint">Lintas generasi dalam silsilah</span>
+          </div>
+          <div class="stat-card">
+            <span id="statGalleryCount" class="stat-card__value">0</span>
+            <span class="stat-card__label">Kenangan Foto &amp; Video</span>
+            <span class="stat-card__hint">Momen keluarga tersimpan</span>
+          </div>
+          <div class="stat-card">
+            <span id="statAnnouncementsCount" class="stat-card__value">0</span>
+            <span class="stat-card__label">Pengumuman Aktif</span>
+            <span class="stat-card__hint">Agenda &amp; kabar terkini</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PAPAN PENGUMUMAN & AGENDA ==================== -->
+    <section id="section-announcements" data-section-id="announcements" class="page-section page-section--alt">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="section-eyebrow">01 · Informasi Keluarga</p>
+            <h2 class="section-title">Papan Pengumuman &amp; Agenda</h2>
+            <p class="section-desc">Jadwal pertemuan rutin, kabar keluarga, serta pengingat acara besar bersama.</p>
+          </div>
+          <div id="announcementsFilterBar" class="filter-pills" aria-label="Filter kategori pengumuman"></div>
+        </div>
+
+        <div id="announcementsGrid" class="announcements-grid"></div>
+        <div id="announcementsEmpty" class="empty-state is-hidden">
+          <p class="empty-state__title">Belum ada pengumuman pada kategori ini</p>
+          <p>Silakan pilih kategori lain untuk melihat agenda keluarga.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SILSILAH & CABANG KELUARGA ==================== -->
+    <section id="section-family-tree" data-section-id="family_tree" class="page-section">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="section-eyebrow">02 · Silsilah &amp; Cabang</p>
+            <h2 class="section-title">Cabang &amp; Pohon Keluarga</h2>
+            <p class="section-desc">Telusuri cabang keturunan, garis antar generasi, dan profil anggota keluarga Bani Danuri.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
+            <div class="view-switch" role="group" aria-label="Mode tampilan silsilah">
+              <button type="button" data-tree-view="both" class="view-switch__btn view-switch__btn--active">Semua</button>
+              <button type="button" data-tree-view="branches" class="view-switch__btn">Cabang</button>
+              <button type="button" data-tree-view="tree" class="view-switch__btn">Pohon</button>
+            </div>
+            <button id="openPublicBranchModalBtn" type="button" class="btn btn--accent btn--sm">
+              + Ajukan Pembaruan
+            </button>
           </div>
         </div>
 
-        <p id="heroTagline" class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-terracotta mb-3">
-          Arsip &amp; Kenangan Keluarga · Lampung Timur
-        </p>
-        <h1 id="heroTitle" class="font-editorial text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
-          Keluarga Besar Bani Danuri
-        </h1>
-        <p id="heroSubtitle" class="text-base sm:text-lg text-muted leading-relaxed max-w-2xl mx-auto mb-8">
-          Kumpulan jejak cerita, foto, video, dan kebersamaan lintas generasi. Ruang hangat untuk menjaga kenangan agar tetap hidup bagi anak dan cucu kita.
-        </p>
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <a href="#galeri" class="px-6 py-3 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold uppercase tracking-[0.12em] shadow-sm transition-colors">
-            Jelajahi Galeri
-          </a>
-          <a href="#silsilah" class="px-6 py-3 rounded-full bg-card hover:bg-borderWarm/40 border border-borderWarm text-ink text-xs font-semibold uppercase tracking-[0.12em] transition-colors">
-            Cabang Keluarga
-          </a>
+        <div class="toolbar-controls">
+          <div class="toolbar-controls__row">
+            <div id="treeSearchWrapper" class="search-box">
+              <svg class="search-box__icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input id="treeSearchInput" type="search" class="input" placeholder="Cari nama anggota, domisili, atau cabang..." aria-label="Cari anggota keluarga" />
+            </div>
+            <div class="filter-select-row">
+              <select id="treeBranchFilter" class="select" aria-label="Filter berdasarkan cabang"></select>
+              <select id="treeGenerationFilter" class="select" aria-label="Filter berdasarkan generasi">
+                <option value="all">Semua Generasi</option>
+                <option value="1">Generasi 1 (Sesepuh)</option>
+                <option value="2">Generasi 2 (Putra/Putri)</option>
+                <option value="3">Generasi 3 (Cucu)</option>
+                <option value="4">Generasi 4 (Cicit)</option>
+              </select>
+            </div>
+          </div>
         </div>
+
+        <div id="branchesGridWrapper">
+          <div id="branchesGrid" class="branches-grid"></div>
+        </div>
+
+        <div id="familyTreeContainer" class="tree-timeline"></div>
       </div>
     </section>
 
-    <!-- ==================== 2. GALERI KENANGAN (FOTO & VIDEO) ==================== -->
-    <section id="galeri" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta mb-1.5">01 · Album Foto &amp; Video</p>
-          <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-ink">Galeri Kenangan</h2>
+    <!-- ==================== 5. GALERI KENANGAN & TIMELINE ==================== -->
+    <section id="section-gallery" data-section-id="gallery" class="page-section page-section--alt">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="section-eyebrow">03 · Album Foto &amp; Video</p>
+            <h2 class="section-title">Galeri Kenangan</h2>
+            <p class="section-desc">Dokumentasi kebersamaan keluarga lintas tahun dan cabang. Klik kartu untuk membuka cerita lengkap.</p>
+          </div>
+          <button id="openPublicUploadModalBtn" type="button" class="btn btn--primary">
+            + Unggah Foto Kenangan
+          </button>
         </div>
-        <div class="relative w-full md:w-72">
-          <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <input id="gallerySearch" type="text" placeholder="Cari judul, lokasi, atau cerita..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-card border border-borderWarm text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
+
+        <div class="toolbar-controls">
+          <div class="toolbar-controls__row">
+            <div class="search-box">
+              <svg class="search-box__icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input id="gallerySearchInput" type="search" class="input" placeholder="Cari judul, lokasi, atau cerita kenangan..." aria-label="Cari galeri kenangan" />
+            </div>
+            <div class="filter-select-row">
+              <select id="galleryYearFilter" class="select" aria-label="Filter tahun kenangan"></select>
+              <select id="galleryBranchFilter" class="select" aria-label="Filter cabang di galeri"></select>
+            </div>
+          </div>
+          <div id="galleryCategoryFilter" class="filter-pills" aria-label="Filter kategori kenangan"></div>
+        </div>
+
+        <div id="galleryGrid" class="gallery-grid"></div>
+        <div id="galleryEmpty" class="empty-state is-hidden">
+          <p class="empty-state__title">Belum ada kenangan yang cocok</p>
+          <p>Coba ubah kata kunci pencarian atau pilih filter tahun, kategori, dan cabang lainnya.</p>
+        </div>
+
+        <div id="section-timeline" class="timeline-block">
+          <div class="section-head">
+            <p class="section-eyebrow">Kronologi</p>
+            <h3 class="section-title">Timeline Perjalanan Keluarga</h3>
+          </div>
+          <div id="timelineList" class="timeline-list"></div>
         </div>
       </div>
-
-      <!-- Category Filter Pills -->
-      <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-8"></div>
-
-      <!-- Polaroid Gallery Grid -->
-      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
-
-      <!-- Empty State -->
-      <div id="galleryEmpty" class="hidden text-center py-16 bg-card border border-borderWarm rounded-2xl">
-        <p class="font-editorial text-xl text-ink mb-1">Belum ada kenangan yang cocok</p>
-        <p class="text-sm text-muted">Coba kata kunci atau kategori lain.</p>
-      </div>
-    </section>
-
-    <!-- ==================== 3. TIMELINE VERTIKAL ==================== -->
-    <section id="timeline" class="bg-card/60 border-y border-borderWarm">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-        <div class="text-center mb-12">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta mb-1.5">02 · Kronologi</p>
-          <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-ink">Timeline Perjalanan</h2>
-          <p class="text-sm text-muted mt-2">Urutan otomatis dari momen terbaru hingga arsip terdahulu.</p>
-        </div>
-        <div id="timelineContainer" class="relative border-l-2 border-borderWarm ml-3 sm:ml-6 space-y-8"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 4. CABANG KELUARGA (SILSILAH) ==================== -->
-    <section id="silsilah" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta mb-1.5">03 · Silsilah &amp; Cabang</p>
-          <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-ink">Cabang Keluarga (Silsilah)</h2>
-          <p class="text-sm text-muted mt-1.5">Setiap pengunjung dapat menambahkan, memperbarui catatan, atau mengunggah foto cabang keluarga.</p>
-        </div>
-        <button id="addBranchBtn" type="button" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-sage hover:bg-sage/90 text-white text-xs font-semibold uppercase tracking-wider shadow-sm transition-colors cursor-pointer">
-          + Tambah Cabang Keluarga
-        </button>
-      </div>
-
-      <!-- Branches Grid -->
-      <div id="branchesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
-
-      <!-- Hidden file input for quick card photo upload -->
-      <input id="quickBranchPhotoInput" type="file" accept="image/*" class="hidden" />
     </section>
   </main>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="border-t border-borderWarm bg-card py-8">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-      <p id="footerTagline" class="font-editorial italic text-sm text-ink/80">
-        Arsip Keluarga Bani Danuri &mdash; Dikelola bersama dengan penuh hangat.
-      </p>
-      <div class="flex items-center gap-5 font-semibold uppercase tracking-[0.12em]">
-        <a href="#galeri" class="hover:text-terracotta transition-colors">Galeri</a>
-        <a href="#timeline" class="hover:text-terracotta transition-colors">Timeline</a>
-        <a href="#silsilah" class="hover:text-terracotta transition-colors">Cabang</a>
-        <a href="#top" class="hover:text-terracotta transition-colors">Atas ↑</a>
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <p id="footerText" style="margin:0;font-family:var(--font-display);font-style:italic;font-size:1rem;color:var(--color-text);">
+          Arsip Keluarga Bani Danuri — Dikelola bersama dengan penuh hangat.
+        </p>
+        <div id="footerSocialLinks" class="social-links is-hidden" style="margin-top:0.75rem;"></div>
+      </div>
+      <div class="footer-links">
+        <a href="#section-announcements">Pengumuman</a>
+        <a href="#section-family-tree">Silsilah</a>
+        <a href="#section-gallery">Galeri</a>
+        <a href="admin.html">Panel Admin</a>
+        <a href="#section-hero">Atas ↑</a>
       </div>
     </div>
   </footer>
 
-  <!-- ==================== MODAL: DETAIL KENANGAN (FOTO/VIDEO, LIKE, KOMENTAR) ==================== -->
-  <div id="detailModal" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-card border border-borderWarm rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-borderWarm px-5 py-3.5 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span id="detailCategory" class="text-[11px] font-semibold uppercase tracking-[0.15em] text-terracotta">Kategori</span>
-          <span id="detailMediaBadge" class="hidden px-2 py-0.5 rounded bg-ink text-cream text-[10px] font-semibold uppercase tracking-wider">Video</span>
-        </div>
-        <button id="closeDetailModalBtn" type="button" class="w-8 h-8 rounded-full hover:bg-borderWarm/60 flex items-center justify-center text-ink cursor-pointer" aria-label="Tutup">✕</button>
+  <!-- ==================== MODAL: DETAIL ANGGOTA KELUARGA ==================== -->
+  <div id="memberDetailModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="memberDetailName">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Profil Anggota Keluarga</h3>
+        <button id="closeMemberDetailModalBtn" type="button" class="modal-close" aria-label="Tutup profil">✕</button>
       </div>
-      <div class="p-5 sm:p-6">
-        <div id="detailMedia" class="w-full aspect-[16/9] rounded-xl overflow-hidden bg-cream border border-borderWarm mb-5"></div>
-        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.1rem;">
+          <div id="memberDetailAvatar" class="avatar-circle avatar-circle--lg">BD</div>
           <div>
-            <p id="detailMeta" class="text-xs text-muted mb-1"></p>
-            <h3 id="detailTitle" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink"></h3>
+            <h4 id="memberDetailName" style="font-family:var(--font-display);font-size:1.4rem;margin:0 0 0.25rem;"></h4>
+            <p id="memberDetailRole" style="margin:0;font-size:0.86rem;color:var(--color-primary);font-weight:600;"></p>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem;">
+              <span id="memberDetailBranch" class="badge"></span>
+              <span id="memberDetailGeneration" class="badge badge--accent"></span>
+            </div>
           </div>
-          <button id="detailLikeBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-borderWarm bg-cream hover:border-terracotta text-sm font-medium text-ink transition-colors cursor-pointer">
-            <span id="detailLikeIcon">♡</span>
-            <span id="detailLikeCount">0</span>
-          </button>
         </div>
-        <p id="detailStory" class="text-sm sm:text-base text-muted leading-relaxed whitespace-pre-line mb-8"></p>
 
-        <!-- Comments Section -->
-        <div id="detailCommentsSection" class="border-t border-borderWarm pt-6">
-          <h4 class="font-editorial text-lg font-semibold text-ink mb-4">
-            Komentar Keluarga (<span id="detailCommentCount">0</span>)
-          </h4>
-          <div id="detailCommentsList" class="space-y-3 mb-5"></div>
-          <form id="commentForm" class="space-y-3">
-            <input id="commentAuthor" type="text" required placeholder="Nama Anda (misal: Mas Budi / Bibi Ani)" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
-            <textarea id="commentText" rows="2" required placeholder="Tulis pesan atau kenangan singkat..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta"></textarea>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer">
-              Kirim Komentar
-            </button>
-          </form>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem;padding:0.9rem;border-radius:var(--radius-md);background:var(--color-bg);border:1px solid var(--color-border);margin-bottom:1rem;font-size:0.84rem;">
+          <div>
+            <span class="field-label">Domisili</span>
+            <strong id="memberDetailDomicile">-</strong>
+          </div>
+          <div>
+            <span class="field-label">Tahun Lahir</span>
+            <strong id="memberDetailBirthYear">-</strong>
+          </div>
+          <div>
+            <span class="field-label">Pasangan</span>
+            <strong id="memberDetailSpouse">-</strong>
+          </div>
+          <div>
+            <span class="field-label">Orang Tua / Jalur</span>
+            <strong id="memberDetailParent">-</strong>
+          </div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <span class="field-label">Catatan Biografi</span>
+          <p id="memberDetailBio" style="margin:0;font-size:0.92rem;color:var(--color-text-muted);"></p>
+        </div>
+
+        <div>
+          <span class="field-label">Garis Keturunan Langsung</span>
+          <div id="memberDetailChildren" style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.35rem;"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: TAMBAH / EDIT CABANG KELUARGA ==================== -->
-  <div id="branchModal" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-card border border-borderWarm rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6">
-      <div class="flex items-center justify-between mb-5">
-        <h3 id="branchModalTitle" class="font-editorial text-2xl font-semibold text-ink">Tambah Cabang Keluarga</h3>
-        <button id="closeBranchModalBtn" type="button" class="w-8 h-8 rounded-full hover:bg-borderWarm/60 flex items-center justify-center cursor-pointer">✕</button>
+  <!-- ==================== MODAL: PENGAJUAN PEMBARUAN CABANG / ANGGOTA ==================== -->
+  <div id="publicBranchModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="publicBranchModalTitle">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h3 id="publicBranchModalTitle" class="modal-title">Ajukan Pembaruan Cabang / Anggota</h3>
+        <button id="closePublicBranchModalBtn" type="button" class="modal-close" aria-label="Tutup formulir">✕</button>
       </div>
-      <form id="branchForm" class="space-y-4">
-        <input type="hidden" id="branchIdInput" />
-        <div class="flex flex-col items-center gap-3 pb-2">
-          <div id="branchPhotoPreview" class="w-24 h-24 rounded-full bg-cream border-2 border-borderWarm flex items-center justify-center overflow-hidden text-xl font-editorial font-semibold text-terracotta">
-            BD
-          </div>
-          <div class="flex items-center gap-2">
-            <label class="px-3.5 py-1.5 rounded-lg bg-cream hover:bg-borderWarm/50 border border-borderWarm text-xs font-semibold text-ink cursor-pointer">
-              Pilih / Ganti Foto
-              <input id="branchPhotoInput" type="file" accept="image/*" class="hidden" />
-            </label>
-            <button id="removeBranchPhotoBtn" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer">
-              Hapus Foto
-            </button>
-          </div>
-        </div>
-        <div>
-          <label for="branchNameInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Nama Cabang</label>
-          <input id="branchNameInput" type="text" required placeholder="Contoh: Cabang Putra Pertama" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/30" />
-        </div>
-        <div>
-          <label for="branchNotesInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Catatan / Anggota</label>
-          <textarea id="branchNotesInput" rows="3" required placeholder="Tuliskan catatan singkat mengenai cabang atau anggota keluarga..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/30"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button id="cancelBranchBtn" type="button" class="px-4 py-2.5 rounded-xl border border-borderWarm text-xs font-semibold text-muted hover:bg-borderWarm/40 cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">Simpan Cabang</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: TAMBAH / EDIT KENANGAN (ADMIN ONLY) ==================== -->
-  <div id="memoryModal" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-card border border-borderWarm rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6">
-      <div class="flex items-center justify-between mb-5">
-        <h3 id="memoryModalTitle" class="font-editorial text-2xl font-semibold text-ink">Tambah Kenangan</h3>
-        <button id="closeMemoryModalBtn" type="button" class="w-8 h-8 rounded-full hover:bg-borderWarm/60 flex items-center justify-center cursor-pointer">✕</button>
-      </div>
-      <form id="memoryForm" class="space-y-4">
-        <input type="hidden" id="memoryIdInput" />
-        <div>
-          <label for="memoryTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Judul Kenangan</label>
-          <input id="memoryTitleInput" type="text" required placeholder="Contoh: Silaturahmi Lebaran 1447 H" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="modal-body">
+        <form id="publicBranchForm" class="form-stack">
+          <input id="publicBranchIdInput" type="hidden" />
           <div>
-            <label for="memoryDateInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Tanggal</label>
-            <input id="memoryDateInput" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink" />
-          </div>
-          <div>
-            <label for="memoryCategoryInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Kategori</label>
-            <select id="memoryCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink">
-              <option value="Lebaran">Lebaran</option>
-              <option value="Liburan">Liburan</option>
-              <option value="Keluarga">Keluarga</option>
-              <option value="Momen Spesial">Momen Spesial</option>
+            <label for="publicSubmissionType" class="field-label">Jenis Pembaruan</label>
+            <select id="publicSubmissionType" class="select">
+              <option value="branch">Tambah / Perbarui Cabang Keluarga</option>
+              <option value="member">Tambah Anggota ke Silsilah</option>
             </select>
           </div>
-        </div>
-        <div>
-          <label for="memoryLocationInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Lokasi / Tempat</label>
-          <input id="memoryLocationInput" type="text" required placeholder="Contoh: Rumah Induk · Lampung Timur" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink" />
-        </div>
 
-        <!-- Media Type Selector -->
-        <div>
-          <label for="memoryMediaTypeInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Tipe Media</label>
-          <select id="memoryMediaTypeInput" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink">
-            <option value="photo">Foto</option>
-            <option value="video">Video (YouTube / MP4 / File Lokal)</option>
-          </select>
-        </div>
-
-        <!-- Photo Field -->
-        <div id="memoryPhotoGroup">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Unggah Foto (Opsional, dikompresi otomatis)</label>
-          <div class="flex items-center gap-3">
-            <label class="px-3.5 py-2 rounded-xl bg-cream hover:bg-borderWarm/50 border border-borderWarm text-xs font-semibold text-ink cursor-pointer">
-              Pilih Foto
-              <input id="memoryPhotoInput" type="file" accept="image/*" class="hidden" />
-            </label>
-            <span id="memoryPhotoStatus" class="text-xs text-muted">Belum ada foto baru dipilih</span>
-          </div>
-        </div>
-
-        <!-- Video Field -->
-        <div id="memoryVideoGroup" class="hidden space-y-3">
-          <div>
-            <label for="memoryVideoUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">URL Video (YouTube atau MP4)</label>
-            <input id="memoryVideoUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=... atau https://.../video.mp4" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink" />
-          </div>
-          <div class="flex items-center gap-3">
-            <label class="px-3.5 py-2 rounded-xl bg-cream hover:bg-borderWarm/50 border border-borderWarm text-xs font-semibold text-ink cursor-pointer">
-              Atau Unggah Video Pendek (MP4/WebM)
-              <input id="memoryVideoFileInput" type="file" accept="video/mp4,video/webm" class="hidden" />
-            </label>
-            <span id="memoryVideoStatus" class="text-xs text-muted">Maks. ~2 MB untuk penyimpanan lokal</span>
-          </div>
-        </div>
-
-        <div>
-          <label for="memoryStoryInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Cerita di Balik Kenangan</label>
-          <textarea id="memoryStoryInput" rows="4" required placeholder="Ceritakan momen berkesan ini..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button id="cancelMemoryBtn" type="button" class="px-4 py-2.5 rounded-xl border border-borderWarm text-xs font-semibold text-muted hover:bg-borderWarm/40 cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">Simpan Kenangan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: ADMIN LOGIN (HIDDEN ACCESS) ==================== -->
-  <div id="adminLoginModal" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-card border border-borderWarm rounded-2xl max-w-sm w-full shadow-2xl p-6">
-      <h3 class="font-editorial text-2xl font-semibold text-ink mb-1">Akses Admin</h3>
-      <p class="text-xs text-muted mb-5">Masukkan PIN Admin untuk membuka panel pengelolaan.</p>
-      <form id="adminLoginForm" class="space-y-4">
-        <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="PIN Admin (default: 1234)" required class="w-full px-4 py-3 rounded-xl bg-cream border border-borderWarm text-center text-lg tracking-[0.25em] text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
-        <p id="adminPinError" class="hidden text-xs text-red-600 text-center font-medium">PIN salah. Silakan coba lagi.</p>
-        <div class="flex gap-2">
-          <button id="cancelAdminLoginBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-borderWarm text-xs font-semibold text-muted hover:bg-borderWarm/40 cursor-pointer">Batal</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">Masuk</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== SLIDE-OVER DRAWER: 4-TAB PANEL KELOLA ADMIN ==================== -->
-  <div id="adminDrawerBackdrop" class="fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs hidden justify-end" role="dialog" aria-modal="true">
-    <div class="bg-card border-l border-borderWarm w-full max-w-xl h-full flex flex-col shadow-2xl">
-      <div class="px-5 py-4 border-b border-borderWarm flex items-center justify-between bg-cream/60">
-        <div>
-          <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">Dashboard Pengelola</p>
-          <h3 class="font-editorial text-xl font-semibold text-ink">Panel Kelola Admin</h3>
-        </div>
-        <button id="closeAdminDrawerBtn" type="button" class="w-8 h-8 rounded-full hover:bg-borderWarm/60 flex items-center justify-center cursor-pointer">✕</button>
-      </div>
-
-      <!-- 4 Tabs -->
-      <div class="flex overflow-x-auto no-scrollbar border-b border-borderWarm bg-card px-2">
-        <button data-admin-tab="profil" type="button" class="admin-tab-btn px-3.5 py-3 text-xs font-semibold border-b-2 border-terracotta text-terracotta whitespace-nowrap cursor-pointer">Ringkasan &amp; Profil</button>
-        <button data-admin-tab="galeri" type="button" class="admin-tab-btn px-3.5 py-3 text-xs font-semibold border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap cursor-pointer">Kelola Galeri</button>
-        <button data-admin-tab="cabang" type="button" class="admin-tab-btn px-3.5 py-3 text-xs font-semibold border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap cursor-pointer">Kelola Cabang</button>
-        <button data-admin-tab="keamanan" type="button" class="admin-tab-btn px-3.5 py-3 text-xs font-semibold border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap cursor-pointer">Keamanan &amp; Komentar</button>
-      </div>
-
-      <!-- Drawer Body -->
-      <div class="flex-1 overflow-y-auto p-5 space-y-6">
-        <!-- Tab 1: Ringkasan & Profil (with NEW Ubah Foto Profil) -->
-        <div id="tab-profil" class="admin-tab-panel space-y-6">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="p-3.5 rounded-xl bg-cream border border-borderWarm text-center">
-              <div id="statMemories" class="font-editorial text-2xl font-semibold text-ink">0</div>
-              <div class="text-[11px] text-muted">Kenangan</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-cream border border-borderWarm text-center">
-              <div id="statBranches" class="font-editorial text-2xl font-semibold text-ink">0</div>
-              <div class="text-[11px] text-muted">Cabang</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-cream border border-borderWarm text-center">
-              <div id="statLikes" class="font-editorial text-2xl font-semibold text-terracotta">0</div>
-              <div class="text-[11px] text-muted">Total Like</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-cream border border-borderWarm text-center">
-              <div id="statComments" class="font-editorial text-2xl font-semibold text-sage">0</div>
-              <div class="text-[11px] text-muted">Komentar</div>
-            </div>
-          </div>
-
-          <form id="profileForm" class="space-y-4 border-t border-borderWarm pt-5">
-            <h4 class="font-editorial text-lg font-semibold text-ink">Ubah Foto &amp; Profil Keluarga</h4>
-
-            <!-- NEW: Ubah Foto Profil Section -->
-            <div class="p-4 rounded-2xl bg-cream border border-borderWarm flex flex-col sm:flex-row items-center gap-4">
-              <div id="adminProfilePhotoPreview" class="w-20 h-20 rounded-full bg-card border-2 border-borderWarm flex items-center justify-center overflow-hidden shrink-0 font-editorial italic text-xl font-semibold text-terracotta shadow-sm">
-                BD
-              </div>
-              <div class="flex-1 text-center sm:text-left space-y-2">
-                <div>
-                  <p class="text-xs font-semibold uppercase tracking-wider text-ink">Foto Profil Keluarga</p>
-                  <p class="text-[11px] text-muted">Tampil otomatis di bingkai Hero &amp; ikon avatar header. Dikompresi otomatis (maks. 500×500px JPEG).</p>
-                </div>
-                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  <label class="px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold cursor-pointer transition-colors">
-                    Pilih / Ganti Foto Profil
-                    <input id="adminProfilePhotoInput" type="file" accept="image/*" class="hidden" />
-                  </label>
-                  <button id="removeProfilePhotoBtn" type="button" class="hidden px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold cursor-pointer transition-colors">
-                    Hapus / Reset Foto
-                  </button>
+          <!-- Fields Cabang -->
+          <div id="publicBranchFields" class="form-stack">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div id="publicBranchPhotoPreview" class="avatar-circle">BD</div>
+              <div style="flex:1;">
+                <label for="publicBranchPhotoInput" class="btn btn--outline btn--sm">
+                  Unggah Foto Cabang
+                </label>
+                <input id="publicBranchPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+                <div id="publicBranchUploadProgress" class="progress-bar is-hidden" style="margin-top:0.45rem;">
+                  <div id="publicBranchUploadFill" class="progress-bar__fill"></div>
                 </div>
               </div>
             </div>
-
             <div>
-              <label for="profileBrandName" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Nama Brand Header</label>
-              <input id="profileBrandName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink" />
+              <label for="publicBranchNameInput" class="field-label">Nama Cabang</label>
+              <input id="publicBranchNameInput" type="text" class="input" placeholder="Contoh: Cabang Putra Kelima" />
             </div>
             <div>
-              <label for="profileLocationTagline" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Subjudul / Lokasi Tagline</label>
-              <input id="profileLocationTagline" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink" />
+              <label for="publicBranchNotesInput" class="field-label">Catatan / Keterangan Cabang</label>
+              <textarea id="publicBranchNotesInput" rows="3" class="textarea" placeholder="Ceritakan ringkas mengenai cabang ini..."></textarea>
             </div>
-            <div>
-              <label for="profileHeroTitle" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Judul Utama Hero</label>
-              <input id="profileHeroTitle" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink" />
-            </div>
-            <div>
-              <label for="profileHeroSubtitle" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Deskripsi Hero</label>
-              <textarea id="profileHeroSubtitle" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink"></textarea>
-            </div>
-            <div>
-              <label for="profileFooterTagline" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Tagline Footer</label>
-              <input id="profileFooterTagline" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-ink" />
-            </div>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">
-              Simpan Perubahan Profil
-            </button>
-          </form>
-        </div>
-
-        <!-- Tab 2: Kelola Galeri -->
-        <div id="tab-galeri" class="admin-tab-panel hidden space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-editorial text-lg font-semibold text-ink">Daftar Galeri</h4>
-            <button id="drawerAddMemoryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold cursor-pointer">
-              + Tambah Kenangan (Foto/Video)
-            </button>
           </div>
-          <div id="adminGalleryList" class="space-y-3"></div>
-        </div>
 
-        <!-- Tab 3: Kelola Cabang -->
-        <div id="tab-cabang" class="admin-tab-panel hidden space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-editorial text-lg font-semibold text-ink">Daftar Cabang Keluarga</h4>
-            <button id="drawerAddBranchBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sage hover:bg-sage/90 text-white text-xs font-semibold cursor-pointer">
-              + Tambah Cabang
-            </button>
-          </div>
-          <div id="adminBranchesList" class="space-y-3"></div>
-        </div>
-
-        <!-- Tab 4: Keamanan & Komentar -->
-        <div id="tab-keamanan" class="admin-tab-panel hidden space-y-6">
-          <form id="changePinForm" class="space-y-3 p-4 rounded-xl bg-cream border border-borderWarm">
-            <h4 class="font-editorial text-lg font-semibold text-ink">Ubah PIN Admin</h4>
-            <input id="newAdminPinInput" type="password" inputmode="numeric" minlength="4" maxlength="10" required placeholder="PIN baru (minimal 4 angka)" class="w-full px-3.5 py-2.5 rounded-xl bg-card border border-borderWarm text-sm text-ink" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-ink hover:bg-ink/90 text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">
-              Simpan PIN Baru
-            </button>
-          </form>
-
-          <div>
-            <h4 class="font-editorial text-lg font-semibold text-ink mb-3">Moderasi Komentar</h4>
-            <div id="adminCommentsList" class="space-y-2.5"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== IN-APP CONFIRMATION MODAL ==================== -->
-  <div id="confirmModal" class="fixed inset-0 z-[60] bg-ink/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-card border border-borderWarm rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
-      <h3 id="confirmTitle" class="font-editorial text-xl font-semibold text-ink mb-2">Konfirmasi Hapus</h3>
-      <p id="confirmMessage" class="text-sm text-muted mb-6">Apakah Anda yakin ingin menghapus data ini?</p>
-      <div class="flex gap-2">
-        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-borderWarm text-xs font-semibold text-muted hover:bg-borderWarm/40 cursor-pointer">Batal</button>
-        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold uppercase tracking-wider cursor-pointer">Hapus</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
-    <div id="toastText" class="px-5 py-2.5 rounded-full bg-ink text-cream text-xs font-medium shadow-xl"></div>
-  </div>
-
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
-  <script>
-    (function () {
-      'use strict';
-
-      const STORAGE_KEYS = {
-        profile: 'bd_profile_v3',
-        memories: 'bd_memories_v3',
-        branches: 'bd_branches_v3'
-      };
-
-      const CATEGORIES = ['Semua', 'Lebaran', 'Liburan', 'Keluarga', 'Momen Spesial'];
-
-      const DEFAULT_PROFILE = {
-        brandName: 'Bani Danuri',
-        locationTagline: 'Arsip & Kenangan Keluarga · Lampung Timur',
-        heroTitle: 'Keluarga Besar Bani Danuri',
-        heroSubtitle: 'Kumpulan jejak cerita, foto, video, dan kebersamaan lintas generasi. Ruang hangat untuk menjaga kenangan agar tetap hidup bagi anak dan cucu kita.',
-        footerTagline: 'Arsip Keluarga Bani Danuri — Dikelola bersama dengan penuh hangat.',
-        profilePhoto: '',
-        adminPin: '1234'
-      };
-
-      const DEFAULT_MEMORIES = [
-        {
-          id: 'm-lebaran-1447',
-          title: 'Silaturahmi Lebaran 1447 H',
-          date: '2026-03-21',
-          location: 'Rumah Induk · Lampung Timur',
-          category: 'Lebaran',
-          mediaType: 'photo',
-          photo: '',
-          videoUrl: '',
-          palette: '#eadbc8',
-          svgLabel: 'LEBARAN 1447 H',
-          story: 'Semua cabang keluarga berkumpul sejak pagi setelah salat Id. Suasana hangat penuh cerita, sungkeman, dan foto bersama di halaman depan rumah induk.',
-          likes: 18,
-          liked: false,
-          comments: [
-            { id: 'c-1', author: 'Putra Pertama', text: 'Alhamdulillah tahun ini semua cabang bisa berkumpul lengkap.', date: '21 Mar 2026' },
-            { id: 'c-2', author: 'Putri Ketiga', text: 'Foto yang sangat berkesan, semoga sehat selalu semuanya.', date: '22 Mar 2026' }
-          ]
-        },
-        {
-          id: 'm-video-dokumenter',
-          title: 'Rekaman Momen Kebersamaan',
-          date: '2026-01-15',
-          location: 'Pugung Raharjo · Lampung Timur',
-          category: 'Keluarga',
-          mediaType: 'video',
-          photo: '',
-          videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-          palette: '#d9e3df',
-          svgLabel: 'VIDEO KENANGAN',
-          story: 'Cuplikan video suasana hangat keluarga saat berkumpul bersama. Klik kartu ini untuk memutar video langsung di dalam jendela cerita.',
-          likes: 22,
-          liked: false,
-          comments: [
-            { id: 'c-v1', author: 'Putra Kedua', text: 'Videonya bisa diputar lancar langsung dari HP!', date: '16 Jan 2026' }
-          ]
-        },
-        {
-          id: 'm-liburan-pantai',
-          title: 'Liburan Pantai Bersama Cucu-Cucu',
-          date: '2025-12-27',
-          location: 'Pantai Sari Ringgung',
-          category: 'Liburan',
-          mediaType: 'photo',
-          photo: '',
-          videoUrl: '',
-          palette: '#d9e3df',
-          svgLabel: 'LIBURAN AKHIR TAHUN',
-          story: 'Akhir tahun yang seru di tepi pantai. Anak-anak bermain pasir sementara para orang tua duduk santai di bawah gubuk menikmati kelapa muda dan bekal bersama.',
-          likes: 14,
-          liked: false,
-          comments: [
-            { id: 'c-3', author: 'Putra Kedua', text: 'Cucu-cucu senang sekali main air seharian.', date: '28 Des 2025' }
-          ]
-        },
-        {
-          id: 'm-tasyakuran',
-          title: 'Tasyakuran & Doa Bersama',
-          date: '2025-08-17',
-          location: 'Pugung Raharjo',
-          category: 'Momen Spesial',
-          mediaType: 'photo',
-          photo: '',
-          videoUrl: '',
-          palette: '#e6dcd5',
-          svgLabel: 'DOA BERSAMA',
-          story: 'Tasyakuran keluarga besar sekaligus memanjatkan doa untuk kesehatan, kelancaran rezeki, dan kerukunan seluruh keturunan Bani Danuri.',
-          likes: 11,
-          liked: false,
-          comments: []
-        }
-      ];
-
-      const DEFAULT_BRANCHES = [
-        {
-          id: 'b-1',
-          name: 'Cabang Putra Pertama',
-          notes: 'Aktif mengelola pertemuan rutin dan dokumentasi keluarga besar.',
-          photo: '',
-          updatedAt: '23 Des 2026'
-        },
-        {
-          id: 'b-2',
-          name: 'Cabang Putra Kedua',
-          notes: '3 anak & selalu hadir saat momen Lebaran bersama.',
-          photo: '',
-          updatedAt: '23 Des 2026'
-        },
-        {
-          id: 'b-3',
-          name: 'Cabang Putri Ketiga',
-          notes: 'Spesialis konsumsi andalan setiap acara tasyakuran keluarga.',
-          photo: '',
-          updatedAt: '23 Des 2026'
-        },
-        {
-          id: 'b-4',
-          name: 'Cabang Putra Keempat',
-          notes: 'Sering berkumpul saat libur sekolah dan hari raya tiba.',
-          photo: '',
-          updatedAt: '23 Des 2026'
-        }
-      ];
-
-      function loadJSON(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) return JSON.parse(JSON.stringify(fallback));
-          return JSON.parse(raw) ?? JSON.parse(JSON.stringify(fallback));
-        } catch (err) {
-          return JSON.parse(JSON.stringify(fallback));
-        }
-      }
-
-      function saveJSON(key, value) {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch (err) {
-          showToast('Penyimpanan browser penuh. Gunakan file lebih kecil.');
-        }
-      }
-
-      const state = {
-        profile: Object.assign({}, DEFAULT_PROFILE, loadJSON(STORAGE_KEYS.profile, DEFAULT_PROFILE)),
-        memories: loadJSON(STORAGE_KEYS.memories, DEFAULT_MEMORIES),
-        branches: loadJSON(STORAGE_KEYS.branches, DEFAULT_BRANCHES),
-        activeCategory: 'Semua',
-        searchQuery: '',
-        activeMemoryId: null,
-        isAdmin: false,
-        tempProfilePhoto: '',
-        tempBranchPhoto: '',
-        tempMemoryPhoto: '',
-        tempMemoryVideo: '',
-        quickBranchId: null,
-        confirmCallback: null
-      };
-
-      function escapeHTML(str) {
-        return String(str || '').replace(/[&<>"']/g, (ch) => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[ch]));
-      }
-
-      function formatDateID(isoDate) {
-        try {
-          const d = new Date(isoDate + 'T00:00:00');
-          if (isNaN(d.getTime())) return isoDate;
-          return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-        } catch (e) {
-          return isoDate;
-        }
-      }
-
-      function getInitials(name) {
-        return String(name || 'BD').trim().split(/\s+/).slice(0, 2).map((w) => w[0] ? w[0].toUpperCase() : '').join('') || 'BD';
-      }
-
-      function getYouTubeEmbedUrl(url) {
-        if (!url) return '';
-        const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
-        return match ? `https://www.youtube.com/embed/${match[1]}` : '';
-      }
-
-      function makeEditorialSVG(label, bgHex, subtitle, isVideo) {
-        const safeLabel = escapeHTML(label || 'ARSIP KELUARGA');
-        const safeSub = escapeHTML(subtitle || 'BANI DANURI');
-        const safeBg = bgHex || '#eadbc8';
-        const playOverlay = isVideo
-          ? `<circle cx="300" cy="145" r="36" fill="#2b211a" opacity="0.72"/><polygon points="291,129 321,145 291,161" fill="#faf6f0"/>`
-          : `<circle cx="255" cy="128" r="18" fill="#8c4a32" opacity="0.85"/><circle cx="300" cy="116" r="21" fill="#4d6152" opacity="0.88"/><circle cx="345" cy="128" r="18" fill="#6e5d52" opacity="0.85"/><path d="M225 190c6-24 54-24 60 0M268 190c8-30 56-30 64 0M315 190c6-24 54-24 60 0" stroke="#4d6152" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.72"/>`;
-        return `
-          <svg viewBox="0 0 600 375" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${safeLabel}">
-            <rect width="600" height="375" fill="${safeBg}"/>
-            <circle cx="300" cy="145" r="88" fill="#faf6f0" opacity="0.65"/>
-            ${playOverlay}
-            <rect x="0" y="255" width="600" height="120" fill="#2b211a" opacity="0.06"/>
-            <text x="300" y="295" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="600" letter-spacing="2" fill="#2b211a">${safeLabel}</text>
-            <text x="300" y="325" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" letter-spacing="3" fill="#6e5d52">${safeSub}</text>
-          </svg>
-        `;
-      }
-
-      /* Compress image via HTML5 Canvas */
-      function compressImage(file, maxSize, quality) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = () => reject(new Error('Gagal membaca file'));
-          reader.onload = (e) => {
-            const img = new Image();
-            img.onerror = () => reject(new Error('Format gambar tidak valid'));
-            img.onload = () => {
-              let { width, height } = img;
-              if (width > maxSize || height > maxSize) {
-                if (width > height) {
-                  height = Math.round((height * maxSize) / width);
-                  width = maxSize;
-                } else {
-                  width = Math.round((width * maxSize) / height);
-                  height = maxSize;
-                }
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, width, height);
-              ctx.drawImage(img, 0, 0, width, height);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.src = e.target.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      let toastTimer = null;
-      function showToast(msg) {
-        const toast = document.getElementById('toast');
-        document.getElementById('toastText').textContent = msg;
-        toast.classList.remove('opacity-0', 'translate-y-2');
-        toast.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2600);
-      }
-
-      function openConfirm(title, message, onConfirm) {
-        state.confirmCallback = onConfirm;
-        document.getElementById('confirmTitle').textContent = title;
-        document.getElementById('confirmMessage').textContent = message;
-        const modal = document.getElementById('confirmModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closeConfirm() {
-        state.confirmCallback = null;
-        const modal = document.getElementById('confirmModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      /* -------------------- RENDER FUNCTIONS -------------------- */
-      function renderProfile() {
-        const initials = getInitials(state.profile.brandName);
-        document.getElementById('headerBrandName').textContent = state.profile.brandName;
-        document.getElementById('heroTagline').textContent = state.profile.locationTagline || DEFAULT_PROFILE.locationTagline;
-        document.getElementById('heroTitle').textContent = state.profile.heroTitle;
-        document.getElementById('heroSubtitle').textContent = state.profile.heroSubtitle;
-        document.getElementById('footerTagline').textContent = state.profile.footerTagline;
-
-        const headerAvatar = document.getElementById('headerBrandAvatar');
-        const heroAvatar = document.getElementById('heroProfileAvatar');
-
-        if (state.profile.profilePhoto) {
-          headerAvatar.innerHTML = `<img src="${state.profile.profilePhoto}" alt="${escapeHTML(state.profile.brandName)}" class="w-full h-full object-cover" />`;
-          heroAvatar.innerHTML = `<img src="${state.profile.profilePhoto}" alt="${escapeHTML(state.profile.heroTitle)}" class="w-full h-full object-cover" />`;
-        } else {
-          headerAvatar.textContent = initials;
-          heroAvatar.textContent = initials;
-        }
-      }
-
-      function updateAdminProfilePhotoPreview() {
-        const preview = document.getElementById('adminProfilePhotoPreview');
-        const removeBtn = document.getElementById('removeProfilePhotoBtn');
-        const initials = getInitials(document.getElementById('profileBrandName').value || state.profile.brandName);
-        if (state.tempProfilePhoto) {
-          preview.innerHTML = `<img src="${state.tempProfilePhoto}" alt="Preview Foto Profil" class="w-full h-full object-cover" />`;
-          removeBtn.classList.remove('hidden');
-        } else {
-          preview.textContent = initials;
-          removeBtn.classList.add('hidden');
-        }
-      }
-
-      function renderCategoryFilters() {
-        const bar = document.getElementById('categoryFilterBar');
-        bar.innerHTML = CATEGORIES.map((cat) => {
-          const active = state.activeCategory === cat;
-          return `<button type="button" data-cat="${escapeHTML(cat)}" class="shrink-0 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-            active ? 'bg-terracotta text-white shadow-sm' : 'bg-card border border-borderWarm text-muted hover:text-ink hover:border-terracotta/50'
-          }">${escapeHTML(cat)}</button>`;
-        }).join('');
-      }
-
-      function getFilteredMemories() {
-        const q = state.searchQuery.trim().toLowerCase();
-        return state.memories
-          .filter((m) => {
-            const catOk = state.activeCategory === 'Semua' || m.category === state.activeCategory;
-            const searchOk = !q || m.title.toLowerCase().includes(q) || m.location.toLowerCase().includes(q) || m.story.toLowerCase().includes(q);
-            return catOk && searchOk;
-          })
-          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      }
-
-      function renderGallery() {
-        const grid = document.getElementById('galleryGrid');
-        const empty = document.getElementById('galleryEmpty');
-        const items = getFilteredMemories();
-
-        if (!items.length) {
-          grid.innerHTML = '';
-          empty.classList.remove('hidden');
-          return;
-        }
-        empty.classList.add('hidden');
-
-        grid.innerHTML = items.map((m) => {
-          const isVideo = m.mediaType === 'video';
-          const media = m.photo
-            ? `<img src="${m.photo}" alt="${escapeHTML(m.title)}" class="w-full h-full object-cover" />`
-            : makeEditorialSVG(m.svgLabel || m.title.toUpperCase().slice(0, 18), m.palette || '#eadbc8', m.location.toUpperCase().slice(0, 28), isVideo);
-
-          const adminControls = state.isAdmin
-            ? `<div class="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-                <button type="button" data-edit-memory="${escapeHTML(m.id)}" class="px-2.5 py-1 rounded-lg bg-ink/85 hover:bg-ink text-white text-[10px] font-semibold uppercase tracking-wider cursor-pointer">Edit</button>
-                <button type="button" data-delete-memory="${escapeHTML(m.id)}" class="px-2.5 py-1 rounded-lg bg-red-600/90 hover:bg-red-700 text-white text-[10px] font-semibold uppercase tracking-wider cursor-pointer">Hapus</button>
-              </div>`
-            : '';
-
-          return `
-            <article class="bg-card border border-borderWarm rounded-xl p-3.5 polaroid-shadow transition-all duration-300 flex flex-col">
-              <div class="relative aspect-[16/10] rounded-lg overflow-hidden bg-cream border border-borderWarm/70 mb-4 cursor-pointer" data-open-detail="${escapeHTML(m.id)}">
-                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md bg-card/90 backdrop-blur text-[10px] font-semibold uppercase tracking-wider text-ink">
-                  ${escapeHTML(isVideo ? '▶ VIDEO' : m.category)}
-                </span>
-                ${adminControls}
-                ${media}
-              </div>
-              <div class="flex-1 flex flex-col cursor-pointer" data-open-detail="${escapeHTML(m.id)}">
-                <p class="text-[11px] text-muted mb-1">${escapeHTML(formatDateID(m.date))} · ${escapeHTML(m.location)}</p>
-                <h3 class="font-editorial text-xl font-semibold text-ink leading-snug mb-2 hover:text-terracotta transition-colors">
-                  ${escapeHTML(m.title)}
-                </h3>
-                <p class="text-xs text-muted leading-relaxed line-clamp-2 mb-4">${escapeHTML(m.story)}</p>
-              </div>
-              <div class="mt-auto pt-3 border-t border-borderWarm/80 flex items-center justify-between text-xs">
-                <div class="flex items-center gap-3">
-                  <button type="button" data-like-id="${escapeHTML(m.id)}" class="inline-flex items-center gap-1.5 font-medium transition-colors cursor-pointer ${m.liked ? 'text-terracotta' : 'text-muted hover:text-terracotta'}">
-                    <span class="text-sm leading-none">${m.liked ? '♥' : '♡'}</span>
-                    <span>${m.likes || 0}</span>
-                  </button>
-                  <button type="button" data-open-comments="${escapeHTML(m.id)}" class="inline-flex items-center gap-1 text-muted hover:text-ink transition-colors cursor-pointer">
-                    <span>💬</span>
-                    <span>${(m.comments || []).length}</span>
-                  </button>
+          <!-- Fields Anggota -->
+          <div id="publicMemberFields" class="form-stack is-hidden">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div id="publicMemberPhotoPreview" class="avatar-circle">BD</div>
+              <div style="flex:1;">
+                <label for="publicMemberPhotoInput" class="btn btn--outline btn--sm">
+                  Unggah Foto Anggota
+                </label>
+                <input id="publicMemberPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+                <div id="publicMemberUploadProgress" class="progress-bar is-hidden" style="margin-top:0.45rem;">
+                  <div id="publicMemberUploadFill" class="progress-bar__fill"></div>
                 </div>
-                <button type="button" data-open-detail="${escapeHTML(m.id)}" class="text-[11px] font-semibold uppercase tracking-wider text-terracotta hover:text-terracottaDark cursor-pointer">
-                  ${isVideo ? 'Putar Video →' : 'Baca Cerita →'}
-                </button>
               </div>
-            </article>
-          `;
-        }).join('');
-      }
-
-      function renderTimeline() {
-        const container = document.getElementById('timelineContainer');
-        const sorted = [...state.memories].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        if (!sorted.length) {
-          container.innerHTML = `<p class="pl-6 text-sm text-muted">Belum ada catatan timeline.</p>`;
-          return;
-        }
-        container.innerHTML = sorted.map((m) => `
-          <div class="relative pl-6 sm:pl-10">
-            <span class="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-terracotta ring-4 ring-cream"></span>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-terracotta mb-1">
-              ${escapeHTML(formatDateID(m.date))} · ${escapeHTML(m.mediaType === 'video' ? 'Video' : m.category)}
-            </p>
-            <h3 class="font-editorial text-xl font-semibold text-ink mb-1 cursor-pointer hover:text-terracotta transition-colors" data-open-detail="${escapeHTML(m.id)}">
-              ${escapeHTML(m.title)}
-            </h3>
-            <p class="text-xs text-muted mb-1">${escapeHTML(m.location)}</p>
-            <p class="text-sm text-muted/90 leading-relaxed line-clamp-2">${escapeHTML(m.story)}</p>
-          </div>
-        `).join('');
-      }
-
-      function renderBranches() {
-        const grid = document.getElementById('branchesGrid');
-        if (!state.branches.length) {
-          grid.innerHTML = `<div class="col-span-full text-center py-12 bg-card border border-borderWarm rounded-2xl text-sm text-muted">Belum ada cabang keluarga. Klik "+ Tambah Cabang Keluarga" untuk menambahkan.</div>`;
-          return;
-        }
-        grid.innerHTML = state.branches.map((b, idx) => {
-          const avatar = b.photo
-            ? `<img src="${b.photo}" alt="${escapeHTML(b.name)}" class="w-full h-full object-cover" />`
-            : `<span class="font-editorial italic text-xl font-semibold text-terracotta">${escapeHTML(getInitials(b.name))}</span>`;
-          // Only Admin sees Delete button on branches
-          const deleteBtn = state.isAdmin
-            ? `<button type="button" data-delete-branch="${escapeHTML(b.id)}" class="text-muted hover:text-red-600 cursor-pointer">Hapus</button>`
-            : '';
-          return `
-            <article class="bg-card border border-borderWarm rounded-2xl p-5 flex flex-col justify-between polaroid-shadow transition-all">
+            </div>
+            <div>
+              <label for="publicMemberNameInput" class="field-label">Nama Lengkap</label>
+              <input id="publicMemberNameInput" type="text" class="input" placeholder="Nama lengkap anggota" />
+            </div>
+            <div class="form-grid-2">
               <div>
-                <div class="flex items-center justify-between mb-4">
-                  <span class="px-2 py-0.5 rounded-md bg-cream border border-borderWarm text-[10px] font-semibold text-muted">
-                    ${String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <div class="flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-wider">
-                    <button type="button" data-edit-branch="${escapeHTML(b.id)}" class="text-muted hover:text-ink cursor-pointer">Edit</button>
-                    ${deleteBtn}
-                  </div>
-                </div>
-                <div class="flex items-center gap-3.5 mb-3.5">
-                  <div class="w-14 h-14 rounded-full bg-cream border border-borderWarm overflow-hidden shrink-0 flex items-center justify-center">
-                    ${avatar}
-                  </div>
-                  <h3 class="font-editorial text-lg font-semibold text-ink leading-snug">${escapeHTML(b.name)}</h3>
-                </div>
-                <p class="text-xs text-muted leading-relaxed mb-5">${escapeHTML(b.notes)}</p>
+                <label for="publicMemberBranchInput" class="field-label">Cabang Keluarga</label>
+                <select id="publicMemberBranchInput" class="select"></select>
               </div>
-              <div class="pt-3 border-t border-borderWarm/80 flex items-center justify-between gap-2">
-                <span class="text-[10px] text-muted">Diperbarui ${escapeHTML(b.updatedAt || 'Hari ini')}</span>
-                <button type="button" data-quick-photo="${escapeHTML(b.id)}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cream hover:bg-borderWarm/60 border border-borderWarm text-[10px] font-semibold uppercase tracking-wider text-ink transition-colors cursor-pointer">
-                  <span>📷</span>
-                  <span>${b.photo ? 'Ganti Foto' : 'Unggah Foto'}</span>
-                </button>
+              <div>
+                <label for="publicMemberGenInput" class="field-label">Generasi</label>
+                <select id="publicMemberGenInput" class="select">
+                  <option value="2">Generasi 2 (Putra/Putri)</option>
+                  <option value="3" selected>Generasi 3 (Cucu)</option>
+                  <option value="4">Generasi 4 (Cicit)</option>
+                </select>
               </div>
-            </article>
-          `;
-        }).join('');
-      }
-
-      function renderAdminUI() {
-        const bar = document.getElementById('adminToolbar');
-        if (state.isAdmin) {
-          bar.classList.remove('hidden');
-        } else {
-          bar.classList.add('hidden');
-          closeAdminDrawer();
-        }
-        renderGallery();
-        renderBranches();
-      }
-
-      function renderAdminDrawerData() {
-        document.getElementById('statMemories').textContent = state.memories.length;
-        document.getElementById('statBranches').textContent = state.branches.length;
-        document.getElementById('statLikes').textContent = state.memories.reduce((sum, m) => sum + (m.likes || 0), 0);
-        document.getElementById('statComments').textContent = state.memories.reduce((sum, m) => sum + ((m.comments || []).length), 0);
-
-        document.getElementById('profileBrandName').value = state.profile.brandName;
-        document.getElementById('profileLocationTagline').value = state.profile.locationTagline || DEFAULT_PROFILE.locationTagline;
-        document.getElementById('profileHeroTitle').value = state.profile.heroTitle;
-        document.getElementById('profileHeroSubtitle').value = state.profile.heroSubtitle;
-        document.getElementById('profileFooterTagline').value = state.profile.footerTagline;
-        state.tempProfilePhoto = state.profile.profilePhoto || '';
-        updateAdminProfilePhotoPreview();
-
-        document.getElementById('adminGalleryList').innerHTML = state.memories.map((m) => `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-cream border border-borderWarm">
-            <div class="min-w-0">
-              <p class="font-semibold text-sm text-ink truncate">${escapeHTML(m.title)}</p>
-              <p class="text-[11px] text-muted">${escapeHTML(formatDateID(m.date))} · ${escapeHTML(m.mediaType === 'video' ? 'Video' : m.category)}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-edit-memory="${escapeHTML(m.id)}" class="px-2.5 py-1 rounded-lg bg-card border border-borderWarm text-[11px] font-semibold text-ink hover:border-terracotta cursor-pointer">Edit</button>
-              <button type="button" data-delete-memory="${escapeHTML(m.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold hover:bg-red-100 cursor-pointer">Hapus</button>
+            <div>
+              <label for="publicMemberParentInput" class="field-label">Orang Tua di Silsilah</label>
+              <select id="publicMemberParentInput" class="select"></select>
+            </div>
+            <div class="form-grid-2">
+              <div>
+                <label for="publicMemberRoleInput" class="field-label">Peran / Sebutan</label>
+                <input id="publicMemberRoleInput" type="text" class="input" placeholder="Contoh: Cucu · Cabang 1" />
+              </div>
+              <div>
+                <label for="publicMemberBirthInput" class="field-label">Tahun Lahir</label>
+                <input id="publicMemberBirthInput" type="text" class="input" placeholder="1998" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div>
+                <label for="publicMemberSpouseInput" class="field-label">Pasangan</label>
+                <input id="publicMemberSpouseInput" type="text" class="input" placeholder="Opsional" />
+              </div>
+              <div>
+                <label for="publicMemberDomicileInput" class="field-label">Kota Domisili</label>
+                <input id="publicMemberDomicileInput" type="text" class="input" placeholder="Contoh: Lampung Timur" />
+              </div>
+            </div>
+            <div>
+              <label for="publicMemberBioInput" class="field-label">Biografi Singkat</label>
+              <textarea id="publicMemberBioInput" rows="2" class="textarea" placeholder="Catatan singkat tentang anggota keluarga..."></textarea>
             </div>
           </div>
-        `).join('') || `<p class="text-xs text-muted">Belum ada kenangan.</p>`;
 
-        document.getElementById('adminBranchesList').innerHTML = state.branches.map((b) => `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-cream border border-borderWarm">
-            <div class="min-w-0">
-              <p class="font-semibold text-sm text-ink truncate">${escapeHTML(b.name)}</p>
-              <p class="text-[11px] text-muted truncate">${escapeHTML(b.notes)}</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-quick-photo="${escapeHTML(b.id)}" class="px-2.5 py-1 rounded-lg bg-card border border-borderWarm text-[11px] font-semibold text-ink hover:border-terracotta cursor-pointer">Foto</button>
-              <button type="button" data-edit-branch="${escapeHTML(b.id)}" class="px-2.5 py-1 rounded-lg bg-card border border-borderWarm text-[11px] font-semibold text-ink hover:border-terracotta cursor-pointer">Edit</button>
-              <button type="button" data-delete-branch="${escapeHTML(b.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold hover:bg-red-100 cursor-pointer">Hapus</button>
-            </div>
+          <div style="display:flex;justify-content:flex-end;gap:0.5rem;padding-top:0.5rem;">
+            <button id="cancelPublicBranchBtn" type="button" class="btn btn--outline">Batal</button>
+            <button id="publicBranchSubmitBtn" type="submit" class="btn btn--primary">Kirim Pembaruan</button>
           </div>
-        `).join('') || `<p class="text-xs text-muted">Belum ada cabang keluarga.</p>`;
+        </form>
+      </div>
+    </div>
+  </div>
 
-        const allComments = [];
-        state.memories.forEach((m) => {
-          (m.comments || []).forEach((c) => allComments.push({ memoryId: m.id, memoryTitle: m.title, ...c }));
-        });
-        document.getElementById('adminCommentsList').innerHTML = allComments.map((c) => `
-          <div class="p-3 rounded-xl bg-cream border border-borderWarm flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-xs font-semibold text-ink">${escapeHTML(c.author)} <span class="font-normal text-muted">di "${escapeHTML(c.memoryTitle)}"</span></p>
-              <p class="text-xs text-muted mt-0.5">${escapeHTML(c.text)}</p>
-            </div>
-            <button type="button" data-delete-comment="${escapeHTML(c.id)}" data-comment-memory="${escapeHTML(c.memoryId)}" class="shrink-0 text-[11px] font-semibold text-red-600 hover:underline cursor-pointer">Hapus</button>
+  <!-- ==================== MODAL: LIGHTBOX KENANGAN, LIKE & KOMENTAR ==================== -->
+  <div id="lightboxModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <span id="lightboxCategory" class="badge">Kategori</span>
+          <span id="lightboxCounter" style="font-size:0.78rem;color:var(--color-text-muted);font-weight:600;">1 / 1</span>
+        </div>
+        <button id="closeLightboxBtn" type="button" class="modal-close" aria-label="Tutup lightbox">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="lightboxStage" class="lightbox-stage">
+          <button id="lightboxPrevBtn" type="button" class="lightbox-nav lightbox-nav--prev" aria-label="Kenangan sebelumnya">‹</button>
+          <div id="lightboxMediaContent" style="width:100%;height:100%;"></div>
+          <button id="lightboxNextBtn" type="button" class="lightbox-nav lightbox-nav--next" aria-label="Kenangan berikutnya">›</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.75rem;margin-bottom:0.75rem;">
+          <div>
+            <p id="lightboxMeta" style="margin:0 0 0.25rem;font-size:0.8rem;color:var(--color-text-muted);"></p>
+            <h3 id="lightboxTitle" style="font-family:var(--font-display);font-size:1.55rem;margin:0;line-height:1.2;"></h3>
           </div>
-        `).join('') || `<p class="text-xs text-muted">Belum ada komentar masuk.</p>`;
-      }
+          <button id="lightboxLikeBtn" type="button" class="reaction-btn">♡ 0 Suka</button>
+        </div>
 
-      function renderAll() {
-        renderProfile();
-        renderCategoryFilters();
-        renderGallery();
-        renderTimeline();
-        renderBranches();
-      }
+        <p id="lightboxStory" style="margin:0;font-size:0.95rem;color:var(--color-text-muted);white-space:pre-line;"></p>
 
-      /* -------------------- DETAIL MODAL (WITH VIDEO PLAYER) -------------------- */
-      function openDetailModal(memoryId, scrollToComments) {
-        const m = state.memories.find((item) => item.id === memoryId);
-        if (!m) return;
-        state.activeMemoryId = memoryId;
+        <div id="lightboxCommentsSection" class="comments-section">
+          <h4 style="font-family:var(--font-display);font-size:1.15rem;margin:0 0 0.85rem;">
+            Komentar Keluarga (<span id="lightboxCommentCount">0</span>)
+          </h4>
+          <div id="lightboxCommentsList" class="comment-list"></div>
+          <form id="lightboxCommentForm" class="form-stack">
+            <input id="lightboxCommentAuthor" type="text" required maxlength="80" class="input" placeholder="Nama Anda (misal: Mas Budi / Bibi Ani)" />
+            <textarea id="lightboxCommentText" rows="2" required maxlength="600" class="textarea" placeholder="Tulis pesan atau kenangan singkat..."></textarea>
+            <div>
+              <button type="submit" class="btn btn--primary btn--sm">Kirim Komentar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        document.getElementById('detailCategory').textContent = m.category;
-        document.getElementById('detailMediaBadge').classList.toggle('hidden', m.mediaType !== 'video');
-        document.getElementById('detailMeta').textContent = `${formatDateID(m.date)} · ${m.location}`;
-        document.getElementById('detailTitle').textContent = m.title;
-        document.getElementById('detailStory').textContent = m.story;
-
-        const mediaBox = document.getElementById('detailMedia');
-        if (m.mediaType === 'video' && m.videoUrl) {
-          const ytEmbed = getYouTubeEmbedUrl(m.videoUrl);
-          if (ytEmbed) {
-            mediaBox.innerHTML = `<iframe src="${escapeHTML(ytEmbed)}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-          } else {
-            mediaBox.innerHTML = `<video src="${escapeHTML(m.videoUrl)}" controls playsinline class="w-full h-full bg-black"></video>`;
-          }
-        } else if (m.photo) {
-          mediaBox.innerHTML = `<img src="${m.photo}" alt="${escapeHTML(m.title)}" class="w-full h-full object-cover" />`;
-        } else {
-          mediaBox.innerHTML = makeEditorialSVG(m.svgLabel || m.title.toUpperCase().slice(0, 18), m.palette || '#eadbc8', m.location.toUpperCase().slice(0, 28), m.mediaType === 'video');
-        }
-
-        updateDetailLikeUI(m);
-        renderDetailComments(m);
-
-        const modal = document.getElementById('detailModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        if (scrollToComments) {
-          setTimeout(() => document.getElementById('detailCommentsSection').scrollIntoView({ behavior: 'smooth' }), 80);
-        }
-      }
-
-      function closeDetailModal() {
-        document.getElementById('detailMedia').innerHTML = '';
-        const modal = document.getElementById('detailModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      function updateDetailLikeUI(m) {
-        const btn = document.getElementById('detailLikeBtn');
-        document.getElementById('detailLikeIcon').textContent = m.liked ? '♥' : '♡';
-        document.getElementById('detailLikeCount').textContent = m.likes || 0;
-        btn.classList.toggle('text-terracotta', Boolean(m.liked));
-        btn.classList.toggle('border-terracotta', Boolean(m.liked));
-      }
-
-      function renderDetailComments(m) {
-        const list = m.comments || [];
-        document.getElementById('detailCommentCount').textContent = list.length;
-        document.getElementById('detailCommentsList').innerHTML = list.length
-          ? list.map((c) => `
-              <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-xs font-semibold text-ink">${escapeHTML(c.author)}</span>
-                  <span class="text-[10px] text-muted">${escapeHTML(c.date || '')}</span>
-                </div>
-                <p class="text-xs sm:text-sm text-muted leading-relaxed">${escapeHTML(c.text)}</p>
+  <!-- ==================== MODAL: UNGGAH FOTO KENANGAN PUBLIK ==================== -->
+  <div id="publicUploadModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="publicUploadModalTitle">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h3 id="publicUploadModalTitle" class="modal-title">Unggah Foto Kenangan</h3>
+        <button id="closePublicUploadModalBtn" type="button" class="modal-close" aria-label="Tutup unggahan">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="publicUploadForm" class="form-stack">
+          <div>
+            <label for="publicUploadPhotoInput" class="btn btn--outline" style="width:100%;">
+              Pilih Foto (JPEG / PNG / WebP · Kompresi Otomatis)
+            </label>
+            <input id="publicUploadPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+            <div id="publicUploadProgressWrap" class="is-hidden" style="margin-top:0.65rem;">
+              <div class="progress-bar">
+                <div id="publicUploadProgressFill" class="progress-bar__fill"></div>
               </div>
-            `).join('')
-          : `<p class="text-xs text-muted italic">Jadilah yang pertama meninggalkan komentar untuk kenangan ini.</p>`;
-      }
+              <p id="publicUploadProgressLabel" style="margin:0.35rem 0 0;font-size:0.78rem;color:var(--color-text-muted);"></p>
+            </div>
+            <div id="publicUploadPreviewBox" class="is-hidden" style="margin-top:0.75rem;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--color-border);max-height:11rem;">
+              <img id="publicUploadPreviewImg" alt="Pratinjau foto yang dipilih" style="width:100%;height:11rem;object-fit:cover;" />
+            </div>
+          </div>
 
-      function toggleLike(memoryId) {
-        const m = state.memories.find((item) => item.id === memoryId);
-        if (!m) return;
-        m.liked = !m.liked;
-        m.likes = Math.max(0, (m.likes || 0) + (m.liked ? 1 : -1));
-        saveJSON(STORAGE_KEYS.memories, state.memories);
-        renderGallery();
-        if (state.activeMemoryId === memoryId) updateDetailLikeUI(m);
-      }
+          <div>
+            <label for="publicUploadTitleInput" class="field-label">Judul Kenangan</label>
+            <input id="publicUploadTitleInput" type="text" required maxlength="120" class="input" placeholder="Contoh: Kumpul Keluarga Lebaran 2026" />
+          </div>
 
-      /* -------------------- BRANCH MODAL -------------------- */
-      function openBranchModal(branchId) {
-        const existing = branchId ? state.branches.find((b) => b.id === branchId) : null;
-        document.getElementById('branchModalTitle').textContent = existing ? 'Edit Cabang Keluarga' : 'Tambah Cabang Keluarga';
-        document.getElementById('branchIdInput').value = existing ? existing.id : '';
-        document.getElementById('branchNameInput').value = existing ? existing.name : '';
-        document.getElementById('branchNotesInput').value = existing ? existing.notes : '';
-        state.tempBranchPhoto = existing ? (existing.photo || '') : '';
-        updateBranchPhotoPreview(existing ? existing.name : 'BD');
-        const modal = document.getElementById('branchModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+          <div class="form-grid-2">
+            <div>
+              <label for="publicUploadDateInput" class="field-label">Tanggal Momen</label>
+              <input id="publicUploadDateInput" type="date" required class="input" />
+            </div>
+            <div>
+              <label for="publicUploadCategoryInput" class="field-label">Kategori</label>
+              <select id="publicUploadCategoryInput" class="select">
+                <option value="Lebaran">Lebaran</option>
+                <option value="Liburan">Liburan</option>
+                <option value="Keluarga">Keluarga</option>
+                <option value="Momen Spesial">Momen Spesial</option>
+              </select>
+            </div>
+          </div>
 
-      function updateBranchPhotoPreview(nameForInitials) {
-        const preview = document.getElementById('branchPhotoPreview');
-        const removeBtn = document.getElementById('removeBranchPhotoBtn');
-        if (state.tempBranchPhoto) {
-          preview.innerHTML = `<img src="${state.tempBranchPhoto}" alt="Preview" class="w-full h-full object-cover" />`;
-          removeBtn.classList.remove('hidden');
-        } else {
-          preview.textContent = getInitials(nameForInitials || 'BD');
-          removeBtn.classList.add('hidden');
-        }
-      }
+          <div class="form-grid-2">
+            <div>
+              <label for="publicUploadBranchInput" class="field-label">Cabang Terkait</label>
+              <select id="publicUploadBranchInput" class="select"></select>
+            </div>
+            <div>
+              <label for="publicUploadLocationInput" class="field-label">Lokasi</label>
+              <input id="publicUploadLocationInput" type="text" maxlength="120" class="input" placeholder="Lampung Timur" />
+            </div>
+          </div>
 
-      /* -------------------- MEMORY MODAL (ADMIN) -------------------- */
-      function toggleMemoryMediaFields() {
-        const isVideo = document.getElementById('memoryMediaTypeInput').value === 'video';
-        document.getElementById('memoryPhotoGroup').classList.toggle('hidden', isVideo);
-        document.getElementById('memoryVideoGroup').classList.toggle('hidden', !isVideo);
-      }
+          <div>
+            <label for="publicUploadStoryInput" class="field-label">Cerita Singkat</label>
+            <textarea id="publicUploadStoryInput" rows="3" required maxlength="1200" class="textarea" placeholder="Ceritakan suasana atau momen di foto ini..."></textarea>
+          </div>
 
-      function openMemoryModal(memoryId) {
-        if (!state.isAdmin) return;
-        const existing = memoryId ? state.memories.find((m) => m.id === memoryId) : null;
-        document.getElementById('memoryModalTitle').textContent = existing ? 'Edit Kenangan' : 'Tambah Kenangan (Foto/Video)';
-        document.getElementById('memoryIdInput').value = existing ? existing.id : '';
-        document.getElementById('memoryTitleInput').value = existing ? existing.title : '';
-        document.getElementById('memoryDateInput').value = existing ? existing.date : new Date().toISOString().slice(0, 10);
-        document.getElementById('memoryCategoryInput').value = existing ? existing.category : 'Keluarga';
-        document.getElementById('memoryLocationInput').value = existing ? existing.location : '';
-        document.getElementById('memoryMediaTypeInput').value = existing ? (existing.mediaType || 'photo') : 'photo';
-        document.getElementById('memoryVideoUrlInput').value = existing && existing.videoUrl && !existing.videoUrl.startsWith('data:') ? existing.videoUrl : '';
-        document.getElementById('memoryStoryInput').value = existing ? existing.story : '';
-        state.tempMemoryPhoto = existing ? (existing.photo || '') : '';
-        state.tempMemoryVideo = existing && existing.videoUrl && existing.videoUrl.startsWith('data:') ? existing.videoUrl : '';
-        document.getElementById('memoryPhotoStatus').textContent = state.tempMemoryPhoto ? 'Foto tersimpan' : 'Belum ada foto baru dipilih';
-        document.getElementById('memoryVideoStatus').textContent = state.tempMemoryVideo ? 'Video lokal tersimpan' : 'Maks. ~2 MB untuk penyimpanan lokal';
-        toggleMemoryMediaFields();
-        const modal = document.getElementById('memoryModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+          <div style="display:flex;justify-content:flex-end;gap:0.5rem;padding-top:0.4rem;">
+            <button id="cancelPublicUploadBtn" type="button" class="btn btn--outline">Batal</button>
+            <button id="publicUploadSubmitBtn" type="submit" class="btn btn--primary">Kirim Foto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
-      /* -------------------- ADMIN AUTH & DRAWER -------------------- */
-      function openAdminLoginModal() {
-        if (state.isAdmin) {
-          openAdminDrawer('profil');
-          return;
-        }
-        document.getElementById('adminPinError').classList.add('hidden');
-        document.getElementById('adminPinInput').value = '';
-        const modal = document.getElementById('adminLoginModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        setTimeout(() => document.getElementById('adminPinInput').focus(), 60);
-      }
+  <!-- Toast Notifikasi -->
+  <div id="publicToast" class="toast" role="status" aria-live="polite"></div>
 
-      function clearAdminHash() {
-        if (window.location.hash === '#admin') {
-          history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
-      }
-
-      function openAdminDrawer(tabName) {
-        if (!state.isAdmin) return;
-        renderAdminDrawerData();
-        switchAdminTab(tabName || 'profil');
-        const backdrop = document.getElementById('adminDrawerBackdrop');
-        backdrop.classList.remove('hidden');
-        backdrop.classList.add('flex');
-      }
-
-      function closeAdminDrawer() {
-        const backdrop = document.getElementById('adminDrawerBackdrop');
-        backdrop.classList.add('hidden');
-        backdrop.classList.remove('flex');
-      }
-
-      function switchAdminTab(tabName) {
-        document.querySelectorAll('.admin-tab-panel').forEach((panel) => {
-          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-        });
-        document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
-          const active = btn.dataset.adminTab === tabName;
-          btn.classList.toggle('border-terracotta', active);
-          btn.classList.toggle('text-terracotta', active);
-          btn.classList.toggle('border-transparent', !active);
-          btn.classList.toggle('text-muted', !active);
-        });
-      }
-
-      /* -------------------- EVENT LISTENERS -------------------- */
-      // Hidden Path 1: Tap logo 5x quickly
-      let logoTapCount = 0;
-      let logoTapTimer = null;
-      document.getElementById('brandLogoTrigger').addEventListener('click', (e) => {
-        logoTapCount += 1;
-        clearTimeout(logoTapTimer);
-        if (logoTapCount >= 5) {
-          e.preventDefault();
-          logoTapCount = 0;
-          openAdminLoginModal();
-          return;
-        }
-        logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1200);
-      });
-
-      // Hidden Path 2: Ctrl+Shift+A / Cmd+Shift+A
-      document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
-          e.preventDefault();
-          openAdminLoginModal();
-        }
-      });
-
-      // Hidden Path 3: URL Hash #admin
-      window.addEventListener('hashchange', () => {
-        if (window.location.hash === '#admin') openAdminLoginModal();
-      });
-
-      document.getElementById('cancelAdminLoginBtn').addEventListener('click', () => {
-        document.getElementById('adminLoginModal').classList.add('hidden');
-        document.getElementById('adminLoginModal').classList.remove('flex');
-        clearAdminHash();
-      });
-
-      document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const pin = document.getElementById('adminPinInput').value.trim();
-        if (pin === String(state.profile.adminPin || '1234')) {
-          state.isAdmin = true;
-          document.getElementById('adminLoginModal').classList.add('hidden');
-          document.getElementById('adminLoginModal').classList.remove('flex');
-          renderAdminUI();
-          showToast('Mode Admin aktif.');
-        } else {
-          document.getElementById('adminPinError').classList.remove('hidden');
-          document.getElementById('adminPinInput').value = '';
-        }
-      });
-
-      document.getElementById('openAdminPanelBtn').addEventListener('click', () => openAdminDrawer('profil'));
-      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
-        state.isAdmin = false;
-        renderAdminUI();
-        clearAdminHash();
-        showToast('Keluar dari Mode Admin.');
-      });
-      document.getElementById('closeAdminDrawerBtn').addEventListener('click', closeAdminDrawer);
-      document.getElementById('adminDrawerBackdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'adminDrawerBackdrop') closeAdminDrawer();
-      });
-      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
-      });
-
-      // NEW: Profile Photo Upload (max 500x500px JPEG 0.8) & Reset
-      document.getElementById('adminProfilePhotoInput').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          state.tempProfilePhoto = await compressImage(file, 500, 0.8);
-          updateAdminProfilePhotoPreview();
-          // Also apply live preview to profile
-          state.profile.profilePhoto = state.tempProfilePhoto;
-          saveJSON(STORAGE_KEYS.profile, state.profile);
-          renderProfile();
-          showToast('Foto profil diperbarui.');
-        } catch (err) {
-          showToast('Gagal memproses foto profil.');
-        }
-        e.target.value = '';
-      });
-
-      document.getElementById('removeProfilePhotoBtn').addEventListener('click', () => {
-        state.tempProfilePhoto = '';
-        state.profile.profilePhoto = '';
-        saveJSON(STORAGE_KEYS.profile, state.profile);
-        updateAdminProfilePhotoPreview();
-        renderProfile();
-        showToast('Foto profil direset ke inisial.');
-      });
-
-      document.getElementById('profileForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!state.isAdmin) return;
-        state.profile.brandName = document.getElementById('profileBrandName').value.trim();
-        state.profile.locationTagline = document.getElementById('profileLocationTagline').value.trim();
-        state.profile.heroTitle = document.getElementById('profileHeroTitle').value.trim();
-        state.profile.heroSubtitle = document.getElementById('profileHeroSubtitle').value.trim();
-        state.profile.footerTagline = document.getElementById('profileFooterTagline').value.trim();
-        state.profile.profilePhoto = state.tempProfilePhoto || '';
-        saveJSON(STORAGE_KEYS.profile, state.profile);
-        renderProfile();
-        updateAdminProfilePhotoPreview();
-        showToast('Profil & foto berhasil disimpan.');
-      });
-
-      document.getElementById('changePinForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!state.isAdmin) return;
-        const newPin = document.getElementById('newAdminPinInput').value.trim();
-        if (newPin.length < 4) return;
-        state.profile.adminPin = newPin;
-        saveJSON(STORAGE_KEYS.profile, state.profile);
-        document.getElementById('newAdminPinInput').value = '';
-        showToast('PIN Admin berhasil diubah.');
-      });
-
-      document.getElementById('gallerySearch').addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        renderGallery();
-      });
-
-      document.getElementById('categoryFilterBar').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-cat]');
-        if (!btn) return;
-        state.activeCategory = btn.dataset.cat;
-        renderCategoryFilters();
-        renderGallery();
-      });
-
-      document.addEventListener('click', (e) => {
-        const likeBtn = e.target.closest('[data-like-id]');
-        if (likeBtn) {
-          likeBtn.classList.remove('heart-pop');
-          void likeBtn.offsetWidth;
-          likeBtn.classList.add('heart-pop');
-          toggleLike(likeBtn.dataset.likeId);
-          return;
-        }
-        const commentOpen = e.target.closest('[data-open-comments]');
-        if (commentOpen) {
-          openDetailModal(commentOpen.dataset.openComments, true);
-          return;
-        }
-        const detailOpen = e.target.closest('[data-open-detail]');
-        if (detailOpen) {
-          openDetailModal(detailOpen.dataset.openDetail, false);
-          return;
-        }
-        const editMem = e.target.closest('[data-edit-memory]');
-        if (editMem && state.isAdmin) {
-          openMemoryModal(editMem.dataset.editMemory);
-          return;
-        }
-        const delMem = e.target.closest('[data-delete-memory]');
-        if (delMem && state.isAdmin) {
-          const id = delMem.dataset.deleteMemory;
-          openConfirm('Hapus Kenangan', 'Kenangan ini akan dihapus dari galeri dan timeline.', () => {
-            state.memories = state.memories.filter((m) => m.id !== id);
-            saveJSON(STORAGE_KEYS.memories, state.memories);
-            renderGallery();
-            renderTimeline();
-            renderAdminDrawerData();
-            showToast('Kenangan dihapus.');
-          });
-          return;
-        }
-        const editBr = e.target.closest('[data-edit-branch]');
-        if (editBr) {
-          openBranchModal(editBr.dataset.editBranch);
-          return;
-        }
-        const delBr = e.target.closest('[data-delete-branch]');
-        if (delBr && state.isAdmin) {
-          const id = delBr.dataset.deleteBranch;
-          openConfirm('Hapus Cabang Keluarga', 'Apakah Anda yakin ingin menghapus cabang keluarga ini?', () => {
-            state.branches = state.branches.filter((b) => b.id !== id);
-            saveJSON(STORAGE_KEYS.branches, state.branches);
-            renderBranches();
-            renderAdminDrawerData();
-            showToast('Cabang keluarga dihapus.');
-          });
-          return;
-        }
-        const quickPhoto = e.target.closest('[data-quick-photo]');
-        if (quickPhoto) {
-          state.quickBranchId = quickPhoto.dataset.quickPhoto;
-          const input = document.getElementById('quickBranchPhotoInput');
-          input.value = '';
-          input.click();
-          return;
-        }
-        const delCom = e.target.closest('[data-delete-comment]');
-        if (delCom && state.isAdmin) {
-          const cId = delCom.dataset.deleteComment;
-          const mId = delCom.dataset.commentMemory;
-          const m = state.memories.find((item) => item.id === mId);
-          if (m) {
-            m.comments = (m.comments || []).filter((c) => c.id !== cId);
-            saveJSON(STORAGE_KEYS.memories, state.memories);
-            renderGallery();
-            renderAdminDrawerData();
-            showToast('Komentar dihapus.');
-          }
-        }
-      });
-
-      document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
-      document.getElementById('detailModal').addEventListener('click', (e) => {
-        if (e.target.id === 'detailModal') closeDetailModal();
-      });
-      document.getElementById('detailLikeBtn').addEventListener('click', () => {
-        if (state.activeMemoryId) toggleLike(state.activeMemoryId);
-      });
-      document.getElementById('commentForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const m = state.memories.find((item) => item.id === state.activeMemoryId);
-        if (!m) return;
-        const author = document.getElementById('commentAuthor').value.trim();
-        const text = document.getElementById('commentText').value.trim();
-        if (!author || !text) return;
-        m.comments = m.comments || [];
-        m.comments.push({
-          id: 'c-' + Date.now(),
-          author,
-          text,
-          date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
-        });
-        saveJSON(STORAGE_KEYS.memories, state.memories);
-        document.getElementById('commentAuthor').value = '';
-        document.getElementById('commentText').value = '';
-        renderDetailComments(m);
-        renderGallery();
-        showToast('Komentar terkirim.');
-      });
-
-      // Branch Modal & Quick Upload
-      document.getElementById('addBranchBtn').addEventListener('click', () => openBranchModal(null));
-      document.getElementById('drawerAddBranchBtn').addEventListener('click', () => openBranchModal(null));
-      const closeBranchModal = () => {
-        document.getElementById('branchModal').classList.add('hidden');
-        document.getElementById('branchModal').classList.remove('flex');
-      };
-      document.getElementById('closeBranchModalBtn').addEventListener('click', closeBranchModal);
-      document.getElementById('cancelBranchBtn').addEventListener('click', closeBranchModal);
-
-      document.getElementById('branchPhotoInput').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          state.tempBranchPhoto = await compressImage(file, 400, 0.72);
-          updateBranchPhotoPreview(document.getElementById('branchNameInput').value);
-        } catch (err) {
-          showToast('Gagal memproses foto.');
-        }
-      });
-
-      document.getElementById('removeBranchPhotoBtn').addEventListener('click', () => {
-        state.tempBranchPhoto = '';
-        updateBranchPhotoPreview(document.getElementById('branchNameInput').value);
-      });
-
-      document.getElementById('quickBranchPhotoInput').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file || !state.quickBranchId) return;
-        try {
-          const dataUrl = await compressImage(file, 400, 0.72);
-          const br = state.branches.find((b) => b.id === state.quickBranchId);
-          if (br) {
-            br.photo = dataUrl;
-            br.updatedAt = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-            saveJSON(STORAGE_KEYS.branches, state.branches);
-            renderBranches();
-            if (state.isAdmin) renderAdminDrawerData();
-            showToast('Foto cabang diperbarui.');
-          }
-        } catch (err) {
-          showToast('Gagal mengunggah foto.');
-        }
-        state.quickBranchId = null;
-      });
-
-      document.getElementById('branchForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('branchIdInput').value;
-        const name = document.getElementById('branchNameInput').value.trim();
-        const notes = document.getElementById('branchNotesInput').value.trim();
-        const updatedAt = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-
-        if (id) {
-          const br = state.branches.find((b) => b.id === id);
-          if (br) {
-            br.name = name;
-            br.notes = notes;
-            br.photo = state.tempBranchPhoto;
-            br.updatedAt = updatedAt;
-          }
-        } else {
-          state.branches.push({ id: 'b-' + Date.now(), name, notes, photo: state.tempBranchPhoto, updatedAt });
-        }
-        saveJSON(STORAGE_KEYS.branches, state.branches);
-        closeBranchModal();
-        renderBranches();
-        if (state.isAdmin) renderAdminDrawerData();
-        showToast('Cabang keluarga tersimpan.');
-      });
-
-      // Memory Modal (Admin)
-      document.getElementById('drawerAddMemoryBtn').addEventListener('click', () => openMemoryModal(null));
-      document.getElementById('memoryMediaTypeInput').addEventListener('change', toggleMemoryMediaFields);
-      const closeMemoryModal = () => {
-        document.getElementById('memoryModal').classList.add('hidden');
-        document.getElementById('memoryModal').classList.remove('flex');
-      };
-      document.getElementById('closeMemoryModalBtn').addEventListener('click', closeMemoryModal);
-      document.getElementById('cancelMemoryBtn').addEventListener('click', closeMemoryModal);
-
-      document.getElementById('memoryPhotoInput').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          state.tempMemoryPhoto = await compressImage(file, 640, 0.78);
-          document.getElementById('memoryPhotoStatus').textContent = 'Foto siap disimpan';
-        } catch (err) {
-          showToast('Gagal memproses foto.');
-        }
-      });
-
-      document.getElementById('memoryVideoFileInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (file.size > 2.2 * 1024 * 1024) {
-          showToast('Video lokal maksimal ~2 MB. Gunakan URL YouTube/MP4 untuk video besar.');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          state.tempMemoryVideo = ev.target.result;
-          document.getElementById('memoryVideoStatus').textContent = 'Video lokal siap disimpan';
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById('memoryForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!state.isAdmin) return;
-        const id = document.getElementById('memoryIdInput').value;
-        const title = document.getElementById('memoryTitleInput').value.trim();
-        const date = document.getElementById('memoryDateInput').value;
-        const category = document.getElementById('memoryCategoryInput').value;
-        const location = document.getElementById('memoryLocationInput').value.trim();
-        const mediaType = document.getElementById('memoryMediaTypeInput').value;
-        const story = document.getElementById('memoryStoryInput').value.trim();
-        const videoUrlInput = document.getElementById('memoryVideoUrlInput').value.trim();
-        const finalVideoUrl = mediaType === 'video' ? (videoUrlInput || state.tempMemoryVideo) : '';
-
-        if (id) {
-          const m = state.memories.find((item) => item.id === id);
-          if (m) {
-            m.title = title;
-            m.date = date;
-            m.category = category;
-            m.location = location;
-            m.mediaType = mediaType;
-            m.story = story;
-            if (mediaType === 'photo' && state.tempMemoryPhoto) m.photo = state.tempMemoryPhoto;
-            if (mediaType === 'video') m.videoUrl = finalVideoUrl;
-          }
-        } else {
-          state.memories.unshift({
-            id: 'm-' + Date.now(),
-            title,
-            date,
-            category,
-            location,
-            mediaType,
-            photo: mediaType === 'photo' ? state.tempMemoryPhoto : '',
-            videoUrl: finalVideoUrl,
-            palette: '#eadbc8',
-            svgLabel: title.toUpperCase().slice(0, 18),
-            story,
-            likes: 0,
-            liked: false,
-            comments: []
-          });
-        }
-        saveJSON(STORAGE_KEYS.memories, state.memories);
-        closeMemoryModal();
-        renderGallery();
-        renderTimeline();
-        renderAdminDrawerData();
-        showToast('Kenangan berhasil disimpan.');
-      });
-
-      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
-      document.getElementById('confirmOkBtn').addEventListener('click', () => {
-        const fn = state.confirmCallback;
-        closeConfirm();
-        if (typeof fn === 'function') fn();
-      });
-
-      renderAll();
-      renderAdminUI();
-      if (window.location.hash === '#admin') openAdminLoginModal();
-    })();
-  </script>
+  <!-- Supabase JS v2 CDN & Modul Aplikasi -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/default-data.js"></script>
+  <script defer src="js/security-utils.js"></script>
+  <script defer src="js/supabase-client.js"></script>
+  <script defer src="js/theme-engine.js"></script>
+  <script defer src="js/image-utils.js"></script>
+  <script defer src="js/announcements.js"></script>
+  <script defer src="js/family-tree.js"></script>
+  <script defer src="js/gallery.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
