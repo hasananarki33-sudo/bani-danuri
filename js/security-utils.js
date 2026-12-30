@@ -139,8 +139,13 @@
   }
 
   function getInitials(name) {
-    var words = safeText(name, 80).split(/\s+/).filter(Boolean);
+    var raw = safeText(name, 80);
+    if (!raw) return 'BD';
+    var words = raw.split(/\s+/).filter(Boolean);
     if (!words.length) return 'BD';
+    if (words.length === 1 && words[0].length <= 3 && /^[A-Za-z0-9]+$/.test(words[0])) {
+      return words[0].toUpperCase();
+    }
     return words.slice(0, 2).map(function (w) {
       return w.charAt(0).toUpperCase();
     }).join('');

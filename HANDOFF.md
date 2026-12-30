@@ -76,7 +76,17 @@ Documents\Bani danuri/
 
 ---
 
-## 4. Langkah Lanjutan untuk Pemilik Proyek
+## 4. Ringkasan Verifikasi & Catatan Lingkungan
+
+- **Audit Statis (`scripts/check-project.ps1`)**: Lulus — tidak ada file `.txt`/ekstensi ganda, tidak ada aset relatif rusak, `index.html` (123 ID unik) dan `admin.html` (172 ID unik) bersih, `vercel.json` valid JSON, dan tidak ada kunci privat/token JWT tertanam. Karena Node.js belum terpasang di perangkat lokal, pemeriksaan sintaks JS memakai fallback PowerShell + verifikasi runtime langsung di browser Chromium.
+- **Verifikasi Preview Langsung (`http://localhost:8000/` & `http://localhost:8000/admin.html`)**:
+  - Desktop (`1280x800`) & Ponsel (`390x844`): nol error konsol JS, nol 404 aset lokal, nol geseran horizontal (`375.2px <= 390px`).
+  - Halaman publik: mode terang/gelap (`data-theme`), monogram `BD`, pencarian anggota silsilah, filter kategori & tahun galeri, navigasi lightbox, tombol suka, dan pengiriman komentar terverifikasi berjalan normal.
+  - Panel admin: layar login + tombol mode demo lokal, 7 tab manajemen, penyembunyian input file `.sr-only`, serta Live Preview tema & meter kontras WCAG (`Kontras AA Baik`) terverifikasi memperbarui pratinjau seketika sebelum disimpan.
+
+---
+
+## 5. Langkah Lanjutan untuk Pemilik Proyek
 
 1. Jalankan `supabase/schema.sql`, `supabase/seed.sql`, dan `supabase/verify.sql` di Supabase SQL Editor.
 2. Buat akun admin pertama di Supabase Auth dan matikan pendaftaran publik (*Allow new users to sign up*).
